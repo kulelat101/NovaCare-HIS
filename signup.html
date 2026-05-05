@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign Up | NovaCare HIS</title>
+  <link rel="stylesheet" href="assets/css/novacare.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="auth-body">
+  <div class="auth-wrap">
+    <section class="auth-brand-panel">
+      <div class="nc-brand-row" style="margin-bottom:2rem;">
+        <div class="nc-logo" style="background:rgba(255,255,255,.18);">NC</div>
+        <div>
+          <div style="font-weight:900;font-size:1.1rem;">NovaCare HIS</div>
+          <div style="opacity:.8;font-size:.85rem;">Local demo account setup</div>
+        </div>
+      </div>
+      <h1>Create a demo staff account.</h1>
+      <p>Accounts are stored only in your browser using localStorage. This is for academic demonstration and is not real hospital authentication.</p>
+    </section>
+
+    <main class="auth-card-wrap">
+      <section class="auth-card">
+        <h1 class="auth-title">Create Account</h1>
+        <p class="auth-subtitle">Set up a local demo user for the NovaCare HIS presentation.</p>
+
+        <div style="display:grid;gap:.9rem;">
+          <div>
+            <label for="name">Full Name</label>
+            <input id="name" placeholder="e.g., Student Nurse A" />
+          </div>
+          <div>
+            <label for="username">Username</label>
+            <input id="username" placeholder="e.g., nurse2" />
+          </div>
+          <div>
+            <label for="role">Role</label>
+            <select id="role">
+              <option value="Nurse">Nurse</option>
+              <option value="Doctor">Doctor</option>
+              <option value="Clerk">Clerk</option>
+            </select>
+          </div>
+          <div>
+            <label for="password">Password</label>
+            <input id="password" type="password" placeholder="demo password" />
+          </div>
+          <button id="btnCreate" class="btn-primary" type="button" style="width:100%;">Create Account</button>
+          <p id="msg" style="font-size:.88rem;margin:0;"></p>
+        </div>
+
+        <p style="text-align:center;color:#64748b;font-size:.9rem;margin:1rem 0 0;">
+          Already have an account? <a class="auth-link" href="login.html">Login</a>
+        </p>
+      </section>
+    </main>
+  </div>
+
+<script>
+  const USERS_KEY = "his_users_v1";
+  function loadUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; } catch { return []; } }
+  function saveUsers(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+  const msg = document.getElementById("msg");
+
+  document.getElementById("btnCreate").addEventListener("click", () => {
+    const name = document.getElementById("name").value.trim();
+    const username = document.getElementById("username").value.trim().toLowerCase();
+    const role = document.getElementById("role").value;
+    const password = document.getElementById("password").value;
+    if (!name || !username || !password) {
+      msg.textContent = "Please fill in name, username, and password.";
+      msg.style.color = "#dc2626";
+      return;
+    }
+    const users = loadUsers();
+    if (users.some(u => u.username === username)) {
+      msg.textContent = "Username already exists. Please choose another.";
+      msg.style.color = "#dc2626";
+      return;
+    }
+    users.push({ name, username, role, password });
+    saveUsers(users);
+    msg.textContent = "Account created. Redirecting to login...";
+    msg.style.color = "#047857";
+    setTimeout(() => { window.location.href = "login.html"; }, 700);
+  });
+</script>
+</body>
+</html>

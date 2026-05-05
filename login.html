@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login | NovaCare HIS</title>
+  <link rel="stylesheet" href="assets/css/novacare.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="auth-body">
+  <div class="auth-wrap">
+    <section class="auth-brand-panel">
+      <div class="nc-brand-row" style="margin-bottom:2rem;">
+        <div class="nc-logo" style="background:rgba(255,255,255,.18);">NC</div>
+        <div>
+          <div style="font-weight:900;font-size:1.1rem;">NovaCare HIS</div>
+          <div style="opacity:.8;font-size:.85rem;">BSN210 Offline Demo System</div>
+        </div>
+      </div>
+      <h1>Hospital workflow, simplified.</h1>
+      <p>Simulate patient registration, nursing documentation, monitoring, orders, diagnostics, billing, and discharge without a server.</p>
+    </section>
+
+    <main class="auth-card-wrap">
+      <section class="auth-card">
+        <div class="nc-brand-row" style="margin-bottom:1.25rem;">
+          <div class="nc-logo">NC</div>
+          <div>
+            <div class="nc-brand-title">NovaCare HIS</div>
+            <div class="nc-brand-subtitle">Offline login demo</div>
+          </div>
+        </div>
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-subtitle">Use the demo account or a locally created account to continue.</p>
+
+        <div style="display:grid;gap:.9rem;">
+          <div>
+            <label for="username">Username</label>
+            <input id="username" autocomplete="username" placeholder="e.g., nurse1" />
+          </div>
+          <div>
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="current-password" placeholder="demo password" />
+          </div>
+          <button id="btnLogin" class="btn-primary" type="button" style="width:100%;">Login</button>
+          <p id="msg" style="font-size:.88rem;margin:0;"></p>
+        </div>
+
+        <div class="auth-demo-box">
+          <strong>Demo access:</strong><br />Username: <strong>nurse1</strong><br />Password: <strong>demo123</strong><br />This is a simulated localStorage login for academic demonstration only.
+        </div>
+
+        <p style="text-align:center;color:#64748b;font-size:.9rem;margin:1rem 0 0;">
+          No account yet? <a class="auth-link" href="signup.html">Create one</a>
+        </p>
+      </section>
+    </main>
+  </div>
+
+<script>
+  const USERS_KEY = "his_users_v1";
+  const SESSION_KEY = "his_session_v1";
+
+  function loadUsers() {
+    try {
+      const users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+      if (!users.some(u => u.username === "nurse1")) {
+        users.unshift({ name: "Student Nurse Demo", username: "nurse1", role: "Nurse", password: "demo123" });
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      }
+      return users;
+    } catch {
+      const users = [{ name: "Student Nurse Demo", username: "nurse1", role: "Nurse", password: "demo123" }];
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      return users;
+    }
+  }
+
+  const msg = document.getElementById("msg");
+  document.getElementById("btnLogin").addEventListener("click", () => {
+    const username = document.getElementById("username").value.trim().toLowerCase();
+    const password = document.getElementById("password").value;
+    const user = loadUsers().find(u => u.username === username && u.password === password);
+    if (!user) {
+      msg.textContent = "Invalid username or password.";
+      msg.style.color = "#dc2626";
+      return;
+    }
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ name: user.name, username: user.username, role: user.role, loginAt: new Date().toISOString() }));
+    window.location.href = "index.html";
+  });
+
+  ["username", "password"].forEach(id => document.getElementById(id).addEventListener("keydown", e => {
+    if (e.key === "Enter") document.getElementById("btnLogin").click();
+  }));
+  loadUsers();
+</script>
+</body>
+</html>
