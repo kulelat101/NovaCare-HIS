@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Patient Registration | NovaCare HIS</title>
+<link href="../assets/css/novacare.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="novacare-body">
+<script>
+  const SESSION_KEY = "his_session_v1";
+  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  if (!session) { window.location.href = "../login.html"; }
+</script>
+<div id="his-shell"></div>
+<main class="his-main">
+<div class="page-container">
+<section class="page-hero">
+<div>
+<h1>Patient Registration</h1>
+<p>Capture admission details, demographics, history, and emergency contact.</p>
+</div>
+<div class="page-hero-actions"></div>
+</section>
+<div class="content-stack">
+
+<!-- Page Title -->
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+
+<!-- Optional: Prefill demo case from your document for faster presentation -->
+<button class="px-4 py-2 rounded-xl btn-primary text-sm shadow" id="btnPrefill" type="button">
+        Prefill Demo Case
+      </button>
+</div>
+<form class="space-y-6" id="regForm">
+<!-- 1) ADMISSION INFORMATION -->
+<section class="bg-white rounded-2xl shadow p-4 md:p-5">
+<h2 class="text-lg font-semibold mb-3">Admission Information</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div>
+<label class="text-sm text-slate-600">Status</label>
+<select class="w-full mt-1 p-2 border rounded-xl" id="status">
+<option>New Patient</option>
+<option>Returning Patient</option>
+</select>
+</div>
+<div>
+<label class="text-sm text-slate-600">Case No.</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="caseNo" placeholder="e.g., 67898212"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Date of Admission</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="dateAdmission" type="datetime-local"/>
+</div>
+<div class="md:col-span-2">
+<label class="text-sm text-slate-600">Attending Physician(s)</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="attending" placeholder="e.g., Dr. ______"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Insurance</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="insurance" placeholder="e.g., PhilHealth"/>
+</div>
+<div class="md:col-span-2">
+<label class="text-sm text-slate-600">Chief Complaint</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="chiefComplaint" placeholder="Scheduled repeat cesarean delivery"/>
+</div>
+<div class="md:col-span-3">
+<label class="text-sm text-slate-600">Admitting Diagnosis</label>
+<textarea class="w-full mt-1 p-2 border rounded-xl" id="admittingDx" placeholder="G2P1..., term, IUP with previous CS..." rows="2"></textarea>
+</div>
+<div>
+<label class="text-sm text-slate-600">Room No.</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="roomNo" placeholder="e.g., 2401"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Mode of Admission</label>
+<select class="w-full mt-1 p-2 border rounded-xl" id="modeAdmission">
+<option>Elective</option>
+<option>Emergency</option>
+<option>Walk-in</option>
+<option>Transfer</option>
+</select>
+</div>
+</div>
+</section>
+<!-- 2) DEMOGRAPHICS -->
+<section class="bg-white rounded-2xl shadow p-4 md:p-5">
+<h2 class="text-lg font-semibold mb-3">Demographics</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div>
+<label class="text-sm text-slate-600">Family Name</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="lastName" placeholder="Nepomuceno"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">First Name</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="firstName" placeholder="Luzviminda"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Middle Name</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="middleName" placeholder="Salazar"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Sex</label>
+<select class="w-full mt-1 p-2 border rounded-xl" id="sex">
+<option>Female</option>
+<option>Male</option>
+</select>
+</div>
+<div>
+<label class="text-sm text-slate-600">Age</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="age" placeholder="41" type="number"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Civil Status</label>
+<select class="w-full mt-1 p-2 border rounded-xl" id="civilStatus">
+<option>Married</option>
+<option>Single</option>
+<option>Widowed</option>
+<option>Separated</option>
+</select>
+</div>
+<div class="md:col-span-2">
+<label class="text-sm text-slate-600">Date of Birth, Birth Place</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="dobBirthplace" placeholder="Feb 14, 1985, Zamboanga City"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Religion</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="religion" placeholder="Jehovah’s Witness"/>
+</div>
+<div class="md:col-span-2">
+<label class="text-sm text-slate-600">Address</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="address" placeholder="Complete address..."/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Contact No.</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="contactNo" placeholder="09xx xxx xxxx"/>
+</div>
+</div>
+</section>
+<!-- 3) EMERGENCY CONTACT -->
+<section class="bg-white rounded-2xl shadow p-4 md:p-5">
+<h2 class="text-lg font-semibold mb-3">Emergency Contact</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div class="md:col-span-2">
+<label class="text-sm text-slate-600">Name</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="emergName" placeholder="Full name"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Contact No.</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="emergNo" placeholder="09xx xxx xxxx"/>
+</div>
+<div class="md:col-span-3">
+<label class="text-sm text-slate-600">Address</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="emergAddress" placeholder="Complete address..."/>
+</div>
+</div>
+</section>
+<!-- 4) MEDICAL HISTORY -->
+<section class="bg-white rounded-2xl shadow p-4 md:p-5">
+<h2 class="text-lg font-semibold mb-3">Medical History</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div>
+<label class="text-sm text-slate-600">Other Diagnosis</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="otherDx" placeholder="Type 2 Diabetes Mellitus"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Allergies</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="allergies" placeholder="N/A"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Reaction to Allergies</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="allergyReaction" placeholder="N/A"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Previous Hospitalizations</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="prevHosp" placeholder="e.g., 2021 - CS delivery"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Previous Procedures</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="prevProc" placeholder="e.g., CS delivery"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Current Medications</label>
+<textarea class="w-full mt-1 p-2 border rounded-xl" id="currentMeds" placeholder="List meds with dose/route/frequency..." rows="4"></textarea>
+</div>
+</div>
+</section>
+<!-- 5) OBSTETRIC HISTORY -->
+<section class="bg-white rounded-2xl shadow p-4 md:p-5">
+<h2 class="text-lg font-semibold mb-3">Obstetric History</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div>
+<label class="text-sm text-slate-600">Gravida/Para</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="gp" placeholder="G2P1"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Previous Pregnancies</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="prevPreg" placeholder="1"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Previous Deliveries</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="prevDeliv" placeholder="Cesarean Section Delivery"/>
+</div>
+<div class="md:col-span-3">
+<label class="text-sm text-slate-600">Pregnancy Complications</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="pregComp" placeholder="None"/>
+</div>
+</div>
+</section>
+<!-- ACTION BUTTONS -->
+<section class="flex flex-col md:flex-row gap-3">
+<button class="px-5 py-3 rounded-2xl btn-primary font-semibold shadow" id="btnSave" type="button">
+          Save Registration
+        </button>
+<button class="px-5 py-3 rounded-2xl btn-primary font-semibold shadow" id="btnLoad" type="button">
+          Load Saved
+        </button>
+<button class="px-5 py-3 rounded-2xl btn-danger font-semibold shadow" id="btnClear" type="button">
+          Clear Form
+        </button>
+<div class="md:ml-auto text-sm text-slate-600 flex items-center">
+<span id="saveStatus"></span>
+</div>
+</section>
+</form>
+</div>
+</div>
+</main>
+<script data-patient="false" data-root="../" data-section="Admission" data-title="Patient Registration" src="../assets/js/layout.js"></script>
+<script>
+    // Storage keys
+    const KEY_REG = "his_registration_v1";
+    const KEY_PAT = "his_patient";
+
+    const ids = [
+      "status","caseNo","dateAdmission","attending","insurance","chiefComplaint","admittingDx","roomNo","modeAdmission",
+      "lastName","firstName","middleName","sex","age","civilStatus","dobBirthplace","religion","address","contactNo",
+      "emergName","emergNo","emergAddress",
+      "otherDx","allergies","allergyReaction","prevHosp","prevProc","currentMeds",
+      "gp","prevPreg","prevDeliv","pregComp"
+    ];
+
+    function $(id){ return document.getElementById(id); }
+
+    function getFormData(){
+      const data = {};
+      ids.forEach(id => data[id] = $(id).value);
+      return data;
+    }
+
+    function setFormData(data){
+      ids.forEach(id => { if ($(id)) $(id).value = data?.[id] ?? ""; });
+    }
+
+    function setStatus(msg){
+      $("saveStatus").textContent = msg;
+      setTimeout(() => $("saveStatus").textContent = "", 2000);
+    }
+
+    function saveRegistration(){
+      const data = getFormData();
+      localStorage.setItem(KEY_REG, JSON.stringify(data));
+
+      // Patient header requires his_patient
+      const patient = {
+        caseNumber: data.caseNo,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        roomNo: data.roomNo,
+        age: data.age,
+        sex: data.sex
+      };
+      localStorage.setItem(KEY_PAT, JSON.stringify(patient));
+
+      setStatus("Saved locally ✔");
+      alert("Registration saved. Patient header will update on other pages.");
+    }
+
+    function loadRegistration(){
+      const saved = JSON.parse(localStorage.getItem(KEY_REG) || "{}");
+      setFormData(saved);
+      setStatus("Loaded ✔");
+    }
+
+    function clearForm(){
+      setFormData({});
+      setStatus("Cleared ✔");
+    }
+
+    function prefillDemo(){
+      // Prefill from your BSN210 sample case registration data [1](https://nextjs.org/docs/pages/guides/static-exports)
+      const demo = {
+        status: "New Patient",
+        caseNo: "67898212",
+        dateAdmission: "2026-03-03T12:51",
+        attending: "Dr. ______",
+        insurance: "PhilHealth",
+        chiefComplaint: "Scheduled repeat cesarean delivery",
+        admittingDx: "G2P1 (2001), term, intrauterine pregnancy with previous cesarean section for elective repeat cesarean delivery.",
+        roomNo: "2401",
+        modeAdmission: "Elective",
+
+        lastName: "Nepomuceno",
+        firstName: "Luzviminda",
+        middleName: "Salazar",
+        sex: "Female",
+        age: "41",
+        civilStatus: "Married",
+        dobBirthplace: "February 14, 1985, Zamboanga City",
+        religion: "Jehovah’s Witness",
+        address: "Blk 10 Lot 4, Phase 2 Golden City Subdivision Barangay Salawag Dasmariñas, Cavite 4114",
+        contactNo: "0945 764 8809",
+
+        emergName: "Isagani T. Nepomuceno Jr.",
+        emergNo: "0967 482 5637",
+        emergAddress: "Blk 10 Lot 4, Phase 2 Golden City Subdivision Barangay Salawag Dasmariñas, Cavite 4114",
+
+        otherDx: "Type 2 Diabetes Mellitus",
+        allergies: "N/A",
+        allergyReaction: "N/A",
+        prevHosp: "2021 - CS delivery",
+        prevProc: "CS delivery",
+        currentMeds: "Metformin 500mg PO BID\nCeftriaxone 1g IV OD for 3 days\nCelecoxib 200mg PO BID for 3 days\nParacetamol 1g IV q6 PRN if T <38.5 C\nFeSO4 325mg PO OD ac",
+        gp: "G2P1",
+        prevPreg: "1",
+        prevDeliv: "Cesarean Section Delivery",
+        pregComp: "None"
+      };
+      setFormData(demo);
+      setStatus("Demo case filled ✔");
+    }
+
+    // Wire buttons
+    document.getElementById("btnSave").addEventListener("click", saveRegistration);
+    document.getElementById("btnLoad").addEventListener("click", loadRegistration);
+    document.getElementById("btnClear").addEventListener("click", clearForm);
+    document.getElementById("btnPrefill").addEventListener("click", prefillDemo);
+
+    // Friendly default for datetime-local (optional)
+    if (!document.getElementById("dateAdmission").value) {
+      const now = new Date();
+      const pad = n => String(n).padStart(2,'0');
+      const val = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      document.getElementById("dateAdmission").value = val;
+    }
+  </script>
+</body>
+</html>

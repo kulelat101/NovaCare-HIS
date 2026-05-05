@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Medication Record | NovaCare HIS</title>
+<link href="../assets/css/novacare.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="novacare-body">
+<script>
+  const SESSION_KEY = "his_session_v1";
+  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  if (!session) { window.location.href = "../login.html"; }
+</script>
+<div id="his-shell"></div>
+<main class="his-main">
+<div class="page-container">
+<section class="page-hero">
+<div>
+<h1>Medication Record</h1>
+<p>Document medication administration record entries.</p>
+</div>
+<div class="page-hero-actions"></div>
+</section>
+<div id="patient-banner"></div>
+<div class="content-stack">
+
+<!-- ===== TITLE ===== -->
+<h1 class="text-2xl font-bold mb-4">Medication Record (MAR)</h1>
+<!-- ===== QUICK ENTRY ===== -->
+<section class="bg-white rounded-2xl shadow p-4 mb-5">
+<h2 class="font-semibold mb-3">Add Medication Administration</h2>
+<div class="grid md:grid-cols-6 gap-3">
+<input class="border p-2 rounded-xl md:col-span-2" id="med_name" placeholder="Medication"/>
+<input class="border p-2 rounded-xl" id="med_dose" placeholder="Dose"/>
+<input class="border p-2 rounded-xl" id="med_route" placeholder="Route"/>
+<input class="border p-2 rounded-xl" id="med_time" type="time"/>
+<select class="border p-2 rounded-xl" id="med_status">
+<option>Given</option>
+<option>Completed</option>
+<option>Held</option>
+</select>
+<button class="btn-primary rounded-xl px-3" id="btnAdd">Add</button>
+</div>
+</section>
+<!-- ===== TABLE ===== -->
+<section class="bg-white rounded-2xl shadow p-4">
+<h2 class="font-semibold mb-3">Recorded Medications</h2>
+<div class="overflow-x-auto">
+<table class="min-w-[800px] w-full text-sm">
+<thead class="bg-slate-50 border-b">
+<tr>
+<th>Medication</th>
+<th>Dose</th>
+<th>Route</th>
+<th>Time</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="mar_table"></tbody>
+</table>
+</div>
+</section>
+<script>
+const KEY_MAR = "his_mar_v1";
+
+function loadMAR() {
+  return JSON.parse(localStorage.getItem(KEY_MAR) || "[]");
+}
+
+function saveMAR(data) {
+  localStorage.setItem(KEY_MAR, JSON.stringify(data));
+}
+
+function renderMAR() {
+  const table = mar_table;
+  table.innerHTML = "";
+
+  loadMAR().forEach((m, i) => {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${m.name}</td>
+      <td>${m.dose}</td>
+      <td>${m.route}</td>
+      <td>${m.time}</td>
+      <td class="font-semibold">${m.status}</td>
+      <td>
+        <button onclick="deleteMAR(${i})" class="text-red-600 text-xs">Delete</button>
+      </td>`;
+    table.appendChild(row);
+  });
+}
+
+function deleteMAR(i) {
+  const data = loadMAR();
+  data.splice(i,1);
+  saveMAR(data);
+  renderMAR();
+}
+
+btnAdd.onclick = () => {
+  const entry = {
+    name: med_name.value,
+    dose: med_dose.value,
+    route: med_route.value,
+    time: med_time.value,
+    status: med_status.value
+  };
+  const data = loadMAR();
+  data.unshift(entry);
+  saveMAR(data);
+  renderMAR();
+};
+
+renderMAR();
+</script>
+</div>
+</div>
+</main>
+<script data-patient="true" data-root="../" data-section="Orders &amp; Meds" data-title="Medication Record" src="../assets/js/layout.js"></script>
+</body>
+</html>

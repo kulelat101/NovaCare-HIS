@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Doctor’s Orders | NovaCare HIS</title>
+<link href="../assets/css/novacare.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="novacare-body">
+<script>
+  const SESSION_KEY = "his_session_v1";
+  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  if (!session) { window.location.href = "../login.html"; }
+</script>
+<div id="his-shell"></div>
+<main class="his-main">
+<div class="page-container">
+<section class="page-hero">
+<div>
+<h1>Doctor’s Orders</h1>
+<p>Record physician orders, type, status, and ordering doctor.</p>
+</div>
+<div class="page-hero-actions"></div>
+</section>
+<div id="patient-banner"></div>
+<div class="content-stack">
+
+<!-- ===== TITLE ===== -->
+<h1 class="text-2xl font-bold mb-4">Doctor’s Order Sheet</h1>
+<!-- ===== QUICK ENTRY ===== -->
+<section class="bg-white rounded-xl shadow p-4 mb-5">
+<h2 class="font-semibold mb-3">Add Doctor’s Order</h2>
+<div class="grid md:grid-cols-6 gap-3">
+<input class="border p-2 rounded" id="order_date" type="datetime-local"/>
+<select class="border p-2 rounded" id="order_type">
+<option>Medication</option>
+<option>Procedure</option>
+<option>Diet</option>
+<option>Diagnostic</option>
+<option>Others</option>
+</select>
+<input class="border p-2 rounded md:col-span-2" id="order_text" placeholder="Doctor’s order (e.g. NPO after midnight)"/>
+<input class="border p-2 rounded" id="order_physician" placeholder="Ordering MD"/>
+<select class="border p-2 rounded" id="order_status">
+<option>Active</option>
+<option>Completed</option>
+<option>Discontinued</option>
+</select>
+</div>
+<button class="mt-4 btn-primary px-4 py-2 rounded" onclick="addOrder()">
+      Add Order
+    </button>
+</section>
+<!-- ===== TABLE ===== -->
+<section class="bg-white rounded-xl shadow p-4">
+<h2 class="font-semibold mb-3">Recorded Doctor’s Orders</h2>
+<div class="overflow-x-auto">
+<table class="min-w-[900px] w-full text-sm">
+<thead class="bg-slate-50 border-b">
+<tr>
+<th>Date / Time</th>
+<th>Type</th>
+<th>Order</th>
+<th>Physician</th>
+<th>Status</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="orderTable"></tbody>
+</table>
+</div>
+</section>
+</div>
+</div>
+</main>
+<script data-patient="true" data-root="../" data-section="Orders &amp; Meds" data-title="Doctor’s Orders" src="../assets/js/layout.js"></script>
+<script>
+  const KEY_ORDER = "his_orders"
+
+  function loadOrders() {
+    return JSON.parse(localStorage.getItem(KEY_ORDER) || "[]")
+  }
+
+  function saveOrders(data) {
+    localStorage.setItem(KEY_ORDER, JSON.stringify(data))
+  }
+
+  function renderOrders() {
+    orderTable.innerHTML = ""
+    loadOrders().forEach((o, i) => {
+      orderTable.innerHTML += `
+        <tr class="border-b">
+          <td>${o.date}</td>
+          <td>${o.type}</td>
+          <td>${o.text}</td>
+          <td>${o.md}</td>
+          <td class="font-semibold">${o.status}</td>
+          <td>
+            <button onclick="deleteOrder(${i})"
+              class="text-red-600 text-xs">Delete</button>
+          </td>
+        </tr>`
+    })
+  }
+
+  function addOrder() {
+    const entry = {
+      date: order_date.value,
+      type: order_type.value,
+      text: order_text.value,
+      md: order_physician.value,
+      status: order_status.value
+    }
+    const data = loadOrders()
+    data.unshift(entry)
+    saveOrders(data)
+    renderOrders()
+    order_text.value = ""
+  }
+
+  function deleteOrder(i) {
+    const data = loadOrders()
+    data.splice(i, 1)
+    saveOrders(data)
+    renderOrders()
+  }
+
+  renderOrders()
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Imaging Results | NovaCare HIS</title>
+<link href="../assets/css/novacare.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="novacare-body">
+<script>
+  const SESSION_KEY = "his_session_v1";
+  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  if (!session) { window.location.href = "../login.html"; }
+</script>
+<div id="his-shell"></div>
+<main class="his-main">
+<div class="page-container">
+<section class="page-hero">
+<div>
+<h1>Imaging Results</h1>
+<p>Record X-ray, ultrasound, CT, and other imaging findings.</p>
+</div>
+<div class="page-hero-actions"></div>
+</section>
+<div id="patient-banner"></div>
+<div class="content-stack">
+
+<!-- ===== TITLE ===== -->
+
+
+<!-- ===== QUICK ENTRY ===== -->
+<section class="bg-white rounded-xl shadow p-4 mb-5">
+<h2 class="font-semibold mb-3">Add Imaging Result</h2>
+<div class="grid md:grid-cols-6 gap-3">
+<input class="border p-2 rounded" id="img_date" type="datetime-local"/>
+<select class="border p-2 rounded" id="img_type">
+<option>X-ray</option>
+<option>Ultrasound</option>
+<option>CT Scan</option>
+<option>MRI</option>
+<option>Others</option>
+</select>
+<input class="border p-2 rounded md:col-span-2" id="img_area" placeholder="Body part / Study (e.g. Chest, Abdomen)"/>
+<select class="border p-2 rounded" id="img_status">
+<option>Ordered</option>
+<option>Completed</option>
+<option>Reviewed</option>
+</select>
+<input class="border p-2 rounded md:col-span-6" id="img_result" placeholder="Result / Impression"/>
+</div>
+<button class="mt-4 btn-primary px-4 py-2 rounded" onclick="addImaging()">
+      Add Imaging Result
+    </button>
+</section>
+<!-- ===== TABLE ===== -->
+<section class="bg-white rounded-xl shadow p-4">
+<h2 class="font-semibold mb-3">Recorded Imaging Results</h2>
+<div class="overflow-x-auto">
+<table class="min-w-[900px] w-full text-sm">
+<thead class="bg-slate-50 border-b">
+<tr>
+<th>Date / Time</th>
+<th>Type</th>
+<th>Study</th>
+<th>Status</th>
+<th>Result / Impression</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="imgTable"></tbody>
+</table>
+</div>
+</section>
+</div>
+</div>
+</main>
+<script data-patient="true" data-root="../" data-section="Diagnostics" data-title="Imaging Results" src="../assets/js/layout.js"></script>
+<script>
+  const KEY_IMG = "his_imaging";
+
+  function loadImages() {
+    return JSON.parse(localStorage.getItem(KEY_IMG) || "[]")
+  }
+
+  function saveImages(data) {
+    localStorage.setItem(KEY_IMG, JSON.stringify(data))
+  }
+
+  function renderImages() {
+    imgTable.innerHTML = ""
+    loadImages().forEach((i, idx) => {
+      imgTable.innerHTML += `
+        <tr class="border-b">
+          <td>${i.date}</td>
+          <td>${i.type}</td>
+          <td>${i.area}</td>
+          <td class="font-semibold">${i.status}</td>
+          <td>${i.result}</td>
+          <td>
+            <button onclick="deleteImage(${idx})"
+              class="text-red-600 text-xs">Delete</button>
+          </td>
+        </tr>`
+    })
+  }
+
+  function addImaging() {
+    const entry = {
+      date: img_date.value,
+      type: img_type.value,
+      area: img_area.value,
+      status: img_status.value,
+      result: img_result.value
+    }
+    const data = loadImages()
+    data.unshift(entry)
+    saveImages(data)
+    renderImages()
+
+    img_area.value = ""
+    img_result.value = ""
+  }
+
+  function deleteImage(i) {
+    const data = loadImages()
+    data.splice(i, 1)
+    saveImages(data)
+    renderImages()
+  }
+
+  renderImages()
+</script>
+</body>
+</html>

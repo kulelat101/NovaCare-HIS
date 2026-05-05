@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Health Assessment | NovaCare HIS</title>
+<link href="../assets/css/novacare.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="novacare-body">
+<script>
+  const SESSION_KEY = "his_session_v1";
+  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  if (!session) { window.location.href = "../login.html"; }
+</script>
+<div id="his-shell"></div>
+<main class="his-main">
+<div class="page-container">
+<section class="page-hero">
+<div>
+<h1>Health Assessment</h1>
+<p>Document head-to-toe assessment findings and patient status.</p>
+</div>
+<div class="page-hero-actions"></div>
+</section>
+<div id="patient-banner"></div>
+<div class="content-stack">
+<section class="bg-white p-4 rounded shadow space-y-4">
+<div>
+<label class="font-semibold">Level of Consciousness</label>
+<select class="w-full border p-2 rounded">
+<option>Alert</option><option>Drowsy</option><option>Lethargic</option>
+<option>Stuporous</option><option>Coma</option>
+</select>
+</div>
+<div>
+<label class="font-semibold">Orientation</label>
+<div class="grid grid-cols-2 gap-2">
+<label><input type="checkbox"/> Person</label>
+<label><input type="checkbox"/> Place</label>
+<label><input type="checkbox"/> Time</label>
+<label><input type="checkbox"/> Situation</label>
+</div>
+</div>
+<div>
+<label class="font-semibold">Vital Signs</label>
+<div class="grid grid-cols-3 gap-2">
+<input class="border p-2" placeholder="BP"/>
+<input class="border p-2" placeholder="Temp"/>
+<input class="border p-2" placeholder="RR"/>
+<input class="border p-2" placeholder="PR"/>
+<input class="border p-2" placeholder="O2 Sat"/>
+</div>
+</div>
+<div>
+<label class="font-semibold">Head / Chest / Abdomen Findings</label>
+<textarea class="w-full border p-2 rounded" placeholder="Hair, PERRLA, breath sounds, bowel sounds, etc."></textarea>
+</div>
+<div>
+<label class="font-semibold">Extremities &amp; Skin</label>
+<textarea class="w-full border p-2 rounded" placeholder="ROM, strength, edema, skin condition"></textarea>
+</div>
+<div>
+<label class="font-semibold">Pain Assessment</label>
+<textarea class="w-full border p-2 rounded" placeholder="Location, intensity, duration, relief factors"></textarea>
+</div>
+</section>
+</div>
+</div>
+</main>
+<script data-patient="true" data-root="../" data-section="Nursing Care" data-title="Health Assessment" src="../assets/js/layout.js"></script>
+</body>
+</html>

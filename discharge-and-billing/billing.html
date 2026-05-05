@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Billing | NovaCare HIS</title>
+<link href="../assets/css/novacare.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="novacare-body">
+<script>
+  const SESSION_KEY = "his_session_v1";
+  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  if (!session) { window.location.href = "../login.html"; }
+</script>
+<div id="his-shell"></div>
+<main class="his-main">
+<div class="page-container">
+<section class="page-hero">
+<div>
+<h1>Billing</h1>
+<p>Encode hospital charges, payment status, and totals.</p>
+</div>
+<div class="page-hero-actions"></div>
+</section>
+<div id="patient-banner"></div>
+<div class="content-stack">
+
+<!-- ===== TITLE ===== -->
+<h1 class="text-2xl font-bold mb-2">Billing Statement</h1>
+<p class="text-sm text-slate-600 mb-4">Itemized hospital charges recorded for billing and discharge processing.</p>
+<!-- ===== QUICK ENTRY ===== -->
+<section class="bg-white rounded-xl shadow p-4 mb-5">
+<h2 class="font-semibold mb-3">Add Billing Item</h2>
+<div class="grid md:grid-cols-6 gap-3">
+<select class="border p-2 rounded" id="bill_category">
+<option>Room Charges</option>
+<option>Procedures</option>
+<option>Medications</option>
+<option>Diagnostics</option>
+<option>Others</option>
+</select>
+<input class="border p-2 rounded md:col-span-2" id="bill_description" placeholder="Description (e.g. Cesarean Section)"/>
+<input class="border p-2 rounded" id="bill_amount" placeholder="Amount" type="number"/>
+<select class="border p-2 rounded" id="bill_status">
+<option>Unpaid</option>
+<option>Paid</option>
+<option>Waived</option>
+</select>
+<input class="border p-2 rounded md:col-span-6" id="bill_remarks" placeholder="Remarks (optional)"/>
+</div>
+<button class="mt-4 btn-primary px-4 py-2 rounded" onclick="addBill()">
+      Add Billing Item
+    </button>
+</section>
+<!-- ===== TABLE ===== -->
+<section class="bg-white rounded-xl shadow p-4">
+<h2 class="font-semibold mb-3">Billing Items</h2>
+<div class="overflow-x-auto">
+<table class="min-w-[900px] w-full text-sm">
+<thead class="bg-slate-50 border-b">
+<tr>
+<th>Category</th>
+<th>Description</th>
+<th>Amount</th>
+<th>Status</th>
+<th>Remarks</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="billTable"></tbody>
+</table>
+</div>
+<div class="text-right font-bold mt-4">
+      Total Amount: ₱ <span id="totalAmount">0.00</span>
+</div>
+</section>
+</div>
+</div>
+</main>
+<script data-patient="true" data-root="../" data-section="Discharge &amp; Billing" data-title="Billing" src="../assets/js/layout.js"></script>
+<script>
+  const KEY_BILL = "his_billing";
+
+  function loadBills() {
+    return JSON.parse(localStorage.getItem(KEY_BILL) || "[]")
+  }
+
+  function saveBills(data) {
+    localStorage.setItem(KEY_BILL, JSON.stringify(data))
+  }
+
+  function renderBills() {
+    billTable.innerHTML = ""
+    let total = 0
+
+    loadBills().forEach((b, i) => {
+      total += Number(b.amount || 0)
+
+      billTable.innerHTML += `
+        <tr class="border-b">
+          <td>${b.category}</td>
+          <td>${b.desc}</td>
+          <td>₱ ${Number(b.amount).toFixed(2)}</td>
+          <td class="font-semibold">${b.status}</td>
+          <td>${b.remarks}</td>
+          <td>
+            <button onclick="deleteBill(${i})"
+              class="text-red-600 text-xs">Delete</button>
+          </td>
+        </tr>`
+    })
+
+    totalAmount.textContent = total.toFixed(2)
+  }
+
+  function addBill() {
+    const entry = {
+      category: bill_category.value,
+      desc: bill_description.value,
+      amount: bill_amount.value,
+      status: bill_status.value,
+      remarks: bill_remarks.value
+    }
+
+    const data = loadBills()
+    data.unshift(entry)
+    saveBills(data)
+    renderBills()
+
+    bill_description.value = ""
+    bill_amount.value = ""
+    bill_remarks.value = ""
+  }
+
+  function deleteBill(i) {
+    const data = loadBills()
+    data.splice(i, 1)
+    saveBills(data)
+    renderBills()
+  }
+
+  renderBills()
+</script>
+</body>
+</html>

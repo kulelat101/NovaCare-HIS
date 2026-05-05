@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Discharge Summary | NovaCare HIS</title>
+<link href="../assets/css/novacare.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="novacare-body">
+<script>
+  const SESSION_KEY = "his_session_v1";
+  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  if (!session) { window.location.href = "../login.html"; }
+</script>
+<div id="his-shell"></div>
+<main class="his-main">
+<div class="page-container">
+<section class="page-hero">
+<div>
+<h1>Discharge Summary</h1>
+<p>Prepare final diagnosis, hospital course, instructions, and follow-up.</p>
+</div>
+<div class="page-hero-actions"></div>
+</section>
+<div id="patient-banner"></div>
+<div class="content-stack">
+
+<!-- ===== TITLE ===== -->
+
+
+<!-- ===== FORM ===== -->
+<section class="bg-white rounded-xl shadow p-4 mb-5">
+<div class="grid md:grid-cols-2 gap-4">
+<div>
+<label class="text-sm font-semibold">Date of Discharge</label>
+<input class="w-full border p-2 rounded" id="dc_date" type="date"/>
+</div>
+<div>
+<label class="text-sm font-semibold">Condition on Discharge</label>
+<select class="w-full border p-2 rounded" id="dc_condition">
+<option>Stable</option>
+<option>Improved</option>
+<option>Unstable</option>
+</select>
+</div>
+<div class="md:col-span-2">
+<label class="text-sm font-semibold">Final Diagnosis</label>
+<textarea class="w-full border p-2 rounded" id="dc_diagnosis" placeholder="Final diagnosis upon discharge"></textarea>
+</div>
+<div class="md:col-span-2">
+<label class="text-sm font-semibold">Hospital Course Summary</label>
+<textarea class="w-full border p-2 rounded" id="dc_course" placeholder="Brief summary of hospital stay"></textarea>
+</div>
+<div class="md:col-span-2">
+<label class="text-sm font-semibold">Discharge Medications</label>
+<textarea class="w-full border p-2 rounded" id="dc_meds" placeholder="List discharge medications"></textarea>
+</div>
+<div class="md:col-span-2">
+<label class="text-sm font-semibold">Discharge Instructions</label>
+<textarea class="w-full border p-2 rounded" id="dc_instructions" placeholder="Instructions to the patient"></textarea>
+</div>
+<div>
+<label class="text-sm font-semibold">Disposition</label>
+<select class="w-full border p-2 rounded" id="dc_disposition">
+<option>Discharged to Home</option>
+<option>Transferred</option>
+<option>Left Against Medical Advice</option>
+</select>
+</div>
+<div>
+<label class="text-sm font-semibold">Follow‑up Plan</label>
+<input class="w-full border p-2 rounded" id="dc_followup" placeholder="e.g. OPD follow-up in 1 week"/>
+</div>
+</div>
+<div class="flex gap-3 mt-4">
+<button class="btn-primary px-4 py-2 rounded" onclick="saveDischarge()">
+        Save Discharge Summary
+      </button>
+<button class="btn-primary px-4 py-2 rounded" onclick="loadDischarge()">
+        Load Saved
+      </button>
+</div>
+</section>
+</div>
+</div>
+</main>
+<script data-patient="true" data-root="../" data-section="Discharge &amp; Billing" data-title="Discharge Summary" src="../assets/js/layout.js"></script>
+<script>
+  const KEY_DC = "his_discharge";
+
+  function saveDischarge() {
+    const data = {
+      date: dc_date.value,
+      condition: dc_condition.value,
+      diagnosis: dc_diagnosis.value,
+      course: dc_course.value,
+      meds: dc_meds.value,
+      instructions: dc_instructions.value,
+      disposition: dc_disposition.value,
+      followup: dc_followup.value
+    }
+    localStorage.setItem(KEY_DC, JSON.stringify(data))
+    alert("Discharge summary saved.")
+  }
+
+  function loadDischarge() {
+    const d = JSON.parse(localStorage.getItem(KEY_DC) || "{}")
+    dc_date.value = d.date || ""
+    dc_condition.value = d.condition || "Stable"
+    dc_diagnosis.value = d.diagnosis || ""
+    dc_course.value = d.course || ""
+    dc_meds.value = d.meds || ""
+    dc_instructions.value = d.instructions || ""
+    dc_disposition.value = d.disposition || "Discharged to Home"
+    dc_followup.value = d.followup || ""
+  }
+</script>
+</body>
+</html>

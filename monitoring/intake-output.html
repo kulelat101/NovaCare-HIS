@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Intake &amp; Output | NovaCare HIS</title>
+<link href="../assets/css/novacare.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="novacare-body">
+<script>
+  const SESSION_KEY = "his_session_v1";
+  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  if (!session) { window.location.href = "../login.html"; }
+</script>
+<div id="his-shell"></div>
+<main class="his-main">
+<div class="page-container">
+<section class="page-hero">
+<div>
+<h1>Intake &amp; Output</h1>
+<p>Monitor oral/parenteral intake and urinary/emesis/drainage output.</p>
+</div>
+<div class="page-hero-actions"></div>
+</section>
+<div id="patient-banner"></div>
+<div class="content-stack">
+
+<!-- ===== TITLE ===== -->
+<h1 class="text-2xl font-bold mb-4">Intake &amp; Output Sheet</h1>
+<!-- ===== QUICK ENTRY ===== -->
+<section class="bg-white rounded-xl shadow p-4 mb-5">
+<h2 class="font-semibold mb-3">Quick Entry</h2>
+<div class="grid md:grid-cols-6 gap-3">
+<input class="border p-2 rounded" id="date" type="date"/>
+<select class="border p-2 rounded" id="shift">
+<option>AM (6–2)</option>
+<option>PM (2–10)</option>
+<option>NIGHT (10–6)</option>
+</select>
+<select class="border p-2 rounded" id="type">
+<option>INPUT</option>
+<option>OUTPUT</option>
+</select>
+<select class="border p-2 rounded" id="route">
+<option>PO</option>
+<option>IVF</option>
+<option>URINE</option>
+<option>BM</option>
+<option>BLOOD LOSS</option>
+</select>
+<input class="border p-2 rounded" id="amount" placeholder="Amount" type="number"/>
+<select class="border p-2 rounded" id="unit">
+<option>mL</option>
+<option>x</option>
+</select>
+</div>
+<button class="mt-4 btn-primary px-4 py-2 rounded" onclick="addEntry()">
+      Add Entry
+    </button>
+</section>
+<!-- ===== TABLE ===== -->
+<section class="bg-white rounded-xl shadow p-4">
+<table class="w-full text-sm">
+<thead class="bg-slate-50 border-b">
+<tr>
+<th>Date</th>
+<th>Shift</th>
+<th>Type</th>
+<th>Route</th>
+<th>Amount</th>
+<th>Unit</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+</section>
+</div>
+</div>
+</main>
+<script data-patient="true" data-root="../" data-section="Monitoring" data-title="Intake &amp; Output" src="../assets/js/layout.js"></script>
+<script>
+  const KEY = "his_io"
+
+  function loadIO() {
+    return JSON.parse(localStorage.getItem(KEY) || "[]")
+  }
+
+  function saveIO(data) {
+    localStorage.setItem(KEY, JSON.stringify(data))
+  }
+
+  function render() {
+    table.innerHTML = ""
+    loadIO().forEach((e, i) => {
+      table.innerHTML += `
+        <tr class="border-b">
+          <td>${e.date}</td>
+          <td>${e.shift}</td>
+          <td>${e.type}</td>
+          <td>${e.route}</td>
+          <td>${e.amount}</td>
+          <td>${e.unit}</td>
+          <td>
+            <button onclick="del(${i})"
+              class="text-red-600 text-xs">Delete</button>
+          </td>
+        </tr>`
+    })
+  }
+
+  function addEntry() {
+    const entry = {
+      date: date.value,
+      shift: shift.value,
+      type: type.value,
+      route: route.value,
+      amount: amount.value,
+      unit: unit.value
+    }
+    const data = loadIO()
+    data.unshift(entry)
+    saveIO(data)
+    render()
+    amount.value = ""
+  }
+
+  function del(i) {
+    const data = loadIO()
+    data.splice(i, 1)
+    saveIO(data)
+    render()
+  }
+
+  render()
+</script>
+</body>
+</html>

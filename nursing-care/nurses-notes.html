@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Nurses’ Notes | NovaCare HIS</title>
+<link href="../assets/css/novacare.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="novacare-body">
+<script>
+  const SESSION_KEY = "his_session_v1";
+  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  if (!session) { window.location.href = "../login.html"; }
+</script>
+<div id="his-shell"></div>
+<main class="his-main">
+<div class="page-container">
+<section class="page-hero">
+<div>
+<h1>Nurses’ Notes</h1>
+<p>Write structured nurse’s notes using assessment, planning, interventions, and evaluation.</p>
+</div>
+<div class="page-hero-actions"></div>
+</section>
+<div id="patient-banner"></div>
+<div class="content-stack">
+<section class="bg-white p-4 rounded shadow space-y-3">
+<div class="grid grid-cols-2 gap-2">
+<input class="border p-2" placeholder="Date"/>
+<input class="border p-2" placeholder="Time / Shift"/>
+</div>
+<textarea class="w-full border p-2 rounded" placeholder="Assessment (Subjective &amp; Objective)"></textarea>
+<textarea class="w-full border p-2 rounded" placeholder="Nursing Diagnosis"></textarea>
+<textarea class="w-full border p-2 rounded" placeholder="Planning / Goals"></textarea>
+<textarea class="w-full border p-2 rounded" placeholder="Interventions (Diagnostic, Therapeutic, Educative)"></textarea>
+<textarea class="w-full border p-2 rounded" placeholder="Evaluation (Goal Met / Partially Met / Not Met)"></textarea>
+<button class="btn-primary px-4 py-2 rounded">Save Entry</button>
+</section>
+</div>
+</div>
+</main>
+<script data-patient="true" data-root="../" data-section="Nursing Care" data-title="Nurses’ Notes" src="../assets/js/layout.js"></script>
+</body>
+</html>

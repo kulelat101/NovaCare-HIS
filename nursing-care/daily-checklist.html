@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Daily Checklist | NovaCare HIS</title>
+<link href="../assets/css/novacare.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="novacare-body">
+<script>
+  const SESSION_KEY = "his_session_v1";
+  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  if (!session) { window.location.href = "../login.html"; }
+</script>
+<div id="his-shell"></div>
+<main class="his-main">
+<div class="page-container">
+<section class="page-hero">
+<div>
+<h1>Daily Checklist</h1>
+<p>Track daily nursing responsibilities and completion status.</p>
+</div>
+<div class="page-hero-actions"></div>
+</section>
+<div id="patient-banner"></div>
+<div class="content-stack">
+<table class="w-full bg-white rounded shadow text-sm">
+<thead class="bg-slate-200">
+<tr>
+<th class="p-2">Activity</th>
+<th class="p-2">Mar 2</th>
+<th class="p-2">Mar 3</th>
+<th class="p-2">Mar 4</th>
+<th class="p-2">Mar 5</th>
+<th class="p-2">Mar 6</th>
+</tr>
+</thead>
+<tbody>
+<script>
+const rows = [
+  "Vital Signs","I&O","Medication Record","Nursing Care Plan",
+  "Monitoring","Fall Assessment","Skin Assessment",
+  "Health Teaching","Laboratory Results Checking","Health Assessment"
+];
+
+document.write(
+  rows.map(r => `
+  <tr class="border-t">
+    <td class="p-2 font-semibold">${r}</td>
+    ${Array(5).fill().map(()=>`
+      <td class="p-2">
+        <select class="border p-1 rounded">
+          <option>Done</option>
+          <option>N/A</option>
+          <option>Discharged</option>
+        </select>
+      </td>
+    `).join("")}
+  </tr>
+`).join(""));
+</script>
+</tbody>
+</table><textarea class="w-full mt-4 p-2 border rounded" placeholder="Remarks"></textarea>
+</div>
+</div>
+</main>
+<script data-patient="true" data-root="../" data-section="Nursing Care" data-title="Daily Checklist" src="../assets/js/layout.js"></script>
+</body>
+</html>

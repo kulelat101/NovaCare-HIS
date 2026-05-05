@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>IV Sheet | NovaCare HIS</title>
+<link href="../assets/css/novacare.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="novacare-body">
+<script>
+  const SESSION_KEY = "his_session_v1";
+  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  if (!session) { window.location.href = "../login.html"; }
+</script>
+<div id="his-shell"></div>
+<main class="his-main">
+<div class="page-container">
+<section class="page-hero">
+<div>
+<h1>IV Sheet</h1>
+<p>Track IV fluids, bottle sequence, rates, and site observations.</p>
+</div>
+<div class="page-hero-actions"></div>
+</section>
+<div id="patient-banner"></div>
+<div class="content-stack">
+
+
+<div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-4">
+<div>
+<h1 class="text-2xl font-bold">IV Sheet</h1>
+<p class="text-sm text-slate-600">Track IV solutions by bottle no. with start/consumed dates/times and remarks (matches your IV Sheet fields).</p>
+</div>
+<div class="flex flex-wrap gap-2">
+<button class="px-3 py-2 rounded-xl bg-white border text-sm" id="btnPrefill">
+          Prefill Demo Bottles
+        </button>
+<button class="px-3 py-2 rounded-xl btn-primary text-sm shadow" id="btnExport">
+          Export JSON
+        </button>
+<button class="px-3 py-2 rounded-xl btn-danger text-sm shadow" id="btnClearAll">
+          Clear All
+        </button>
+</div>
+</div>
+<!-- QUICK ENTRY -->
+<section class="bg-white rounded-2xl shadow p-4 md:p-5">
+<h2 class="text-lg font-semibold mb-3">Quick Entry</h2>
+<div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+<div class="md:col-span-2">
+<label class="text-sm text-slate-600">Type of Solution</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="iv_solution" placeholder="e.g., PNSS 1L"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Bottle No.</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="iv_bottle" placeholder="#1"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Date Started</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="iv_dateStarted" type="date"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Date Consumed</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="iv_dateConsumed" type="date"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Time Started</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="iv_timeStarted" type="time"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Time Consumed</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="iv_timeConsumed" type="time"/>
+</div>
+<div class="md:col-span-6">
+<label class="text-sm text-slate-600">Remarks</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="iv_remarks" placeholder="e.g., initials / notes"/>
+</div>
+</div>
+<div class="flex flex-col md:flex-row gap-2 mt-4 md:items-center">
+<button class="px-4 py-3 rounded-2xl btn-primary font-semibold shadow" id="btnAdd" type="button">
+          Add IV Entry (Enter)
+        </button>
+<button class="px-4 py-3 rounded-2xl btn-primary font-semibold shadow" id="btnLoad" type="button">
+          Load Saved
+        </button>
+<div class="md:ml-auto text-sm text-slate-600">
+<span id="status"></span>
+</div>
+</div>
+<p class="text-xs text-slate-500 mt-3">
+        Tip: Press <b>Enter</b> in any field to add quickly (faster charting during demo).
+      </p>
+</section>
+<!-- TABLE -->
+<section class="mt-5 bg-white rounded-2xl shadow p-4 md:p-5">
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-3">
+<h2 class="text-lg font-semibold">Recorded IV Entries</h2>
+<div class="flex gap-2">
+<input class="p-2 border rounded-xl text-sm" id="filterDate" title="Filter by Date Started" type="date"/>
+<button class="px-3 py-2 rounded-xl bg-white border text-sm" id="btnClearFilter">Clear Filter</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="min-w-[980px] w-full text-sm">
+<thead class="border-b bg-slate-50">
+<tr class="text-left">
+<th class="py-2 px-2">Solution &amp; Bottle No.</th>
+<th class="py-2 px-2">Date Started</th>
+<th class="py-2 px-2">Date Consumed</th>
+<th class="py-2 px-2">Time Started</th>
+<th class="py-2 px-2">Time Consumed</th>
+<th class="py-2 px-2">Remarks</th>
+<th class="py-2 px-2">Action</th>
+</tr>
+</thead>
+<tbody id="iv_tbody"></tbody>
+</table>
+</div>
+</section>
+</div>
+</div>
+</main>
+<script data-patient="true" data-root="../" data-section="Monitoring" data-title="IV Sheet" src="../assets/js/layout.js"></script>
+<script>
+  // Fields based on your IV Sheet: solution/bottle, date started/consumed, time started/consumed, remarks. [1](https://onedrive.live.com/personal/7449a8e281c316f0/_layouts/15/doc.aspx?resid=5ddf17da-3125-414d-aecb-b8df075b7ff3&cid=7449a8e281c316f0)
+  const KEY_IV = "his_iv_v1";
+  const $ = (id) => document.getElementById(id);
+
+  function setStatus(msg){
+    $("status").textContent = msg;
+    setTimeout(() => $("status").textContent = "", 2000);
+  }
+
+  function loadIV(){
+    try { return JSON.parse(localStorage.getItem(KEY_IV)) || []; }
+    catch { return []; }
+  }
+
+  function saveIV(list){
+    localStorage.setItem(KEY_IV, JSON.stringify(list));
+    setStatus("Saved locally ✔");
+  }
+
+  function todayISO(){
+    const d = new Date();
+    const pad = n => String(n).padStart(2,"0");
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  }
+
+  function renderTable(){
+    const tbody = $("iv_tbody");
+    const list = loadIV();
+    const filter = $("filterDate").value;
+
+    const filtered = filter ? list.filter(x => x.dateStarted === filter) : list;
+
+    tbody.innerHTML = "";
+    if (filtered.length === 0) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td class="py-3 px-2 text-slate-500" colspan="7">No IV entries yet.</td>`;
+      tbody.appendChild(tr);
+      return;
+    }
+
+    filtered.forEach((v, idx) => {
+      const tr = document.createElement("tr");
+      tr.className = "border-b";
+      tr.innerHTML = `
+        <td class="py-2 px-2 font-semibold">${v.solution || ""} ${v.bottle ? `(${v.bottle})` : ""}</td>
+        <td class="py-2 px-2">${v.dateStarted || ""}</td>
+        <td class="py-2 px-2">${v.dateConsumed || ""}</td>
+        <td class="py-2 px-2">${v.timeStarted || ""}</td>
+        <td class="py-2 px-2">${v.timeConsumed || ""}</td>
+        <td class="py-2 px-2">${v.remarks || ""}</td>
+        <td class="py-2 px-2">
+          <button class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs" data-del="${idx}">
+            Delete
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // Delete: careful when filtered
+    tbody.querySelectorAll("button[data-del]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const delIndex = Number(btn.getAttribute("data-del"));
+        const all = loadIV();
+        const filter = $("filterDate").value;
+
+        if (!filter) {
+          all.splice(delIndex, 1);
+        } else {
+          const target = filtered[delIndex];
+          const realIndex = all.findIndex(x =>
+            x.solution === target.solution &&
+            x.bottle === target.bottle &&
+            x.dateStarted === target.dateStarted &&
+            x.dateConsumed === target.dateConsumed &&
+            x.timeStarted === target.timeStarted &&
+            x.timeConsumed === target.timeConsumed &&
+            x.remarks === target.remarks
+          );
+          if (realIndex >= 0) all.splice(realIndex, 1);
+        }
+
+        saveIV(all);
+        renderTable();
+      });
+    });
+  }
+
+  function addEntry(){
+    const solution = $("iv_solution").value.trim();
+    const bottle = $("iv_bottle").value.trim();
+    const dateStarted = $("iv_dateStarted").value;
+    const dateConsumed = $("iv_dateConsumed").value;
+    const timeStarted = $("iv_timeStarted").value;
+    const timeConsumed = $("iv_timeConsumed").value;
+    const remarks = $("iv_remarks").value.trim();
+
+    if (!solution) { alert("Please enter the type of solution (e.g., PNSS 1L)."); return; }
+    if (!dateStarted && !timeStarted) { alert("Please enter at least Date Started or Time Started."); return; }
+
+    const entry = { solution, bottle, dateStarted, dateConsumed, timeStarted, timeConsumed, remarks };
+
+    const list = loadIV();
+    list.unshift(entry);
+    saveIV(list);
+    renderTable();
+
+    // Reset minimal fields for fast entry
+    $("iv_bottle").value = "";
+    $("iv_dateConsumed").value = "";
+    $("iv_timeConsumed").value = "";
+    $("iv_remarks").value = "";
+    $("iv_bottle").focus();
+  }
+
+  function exportJSON(){
+    const data = loadIV();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "novacare_iv_sheet.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function clearAll(){
+    if (confirm("Clear all IV sheet entries?")) {
+      localStorage.removeItem(KEY_IV);
+      renderTable();
+      setStatus("Cleared ✔");
+    }
+  }
+
+  function prefillDemo(){
+    // Prefill based on the sample IV Sheet entries in your document. [1](https://onedrive.live.com/personal/7449a8e281c316f0/_layouts/15/doc.aspx?resid=5ddf17da-3125-414d-aecb-b8df075b7ff3&cid=7449a8e281c316f0)
+    const demo = [
+      { solution: "PNSS 1L", bottle: "Bottle #1", dateStarted: "2026-03-02", dateConsumed: "2026-03-03", timeStarted: "14:26", timeConsumed: "07:06", remarks: "E.M.D / A.V" },
+      { solution: "PNSS 1L", bottle: "Bottle #2", dateStarted: "2026-03-03", dateConsumed: "2026-03-03", timeStarted: "07:06", timeConsumed: "23:46", remarks: "L.A.C / C.M" },
+      { solution: "PNSS 1L", bottle: "Bottle #3", dateStarted: "2026-03-03", dateConsumed: "2026-03-04", timeStarted: "23:46", timeConsumed: "16:26", remarks: "G.C.L / J.E.G" },
+      { solution: "PNSS 1L", bottle: "Bottle #4", dateStarted: "2026-03-04", dateConsumed: "2026-03-05", timeStarted: "16:26", timeConsumed: "18:20", remarks: "Y.G / L.P" }
+    ];
+
+    const existing = loadIV();
+    saveIV([...demo.reverse(), ...existing]); // keep newest on top after unshift logic
+    renderTable();
+    setStatus("Demo bottles added ✔");
+  }
+
+  // Wire buttons
+  $("btnAdd").addEventListener("click", addEntry);
+  $("btnLoad").addEventListener("click", renderTable);
+  $("btnExport").addEventListener("click", exportJSON);
+  $("btnClearAll").addEventListener("click", clearAll);
+  $("btnPrefill").addEventListener("click", prefillDemo);
+
+  $("btnClearFilter").addEventListener("click", () => {
+    $("filterDate").value = "";
+    renderTable();
+  });
+  $("filterDate").addEventListener("change", renderTable);
+
+  // Fast entry: Enter adds
+  ["iv_solution","iv_bottle","iv_dateStarted","iv_dateConsumed","iv_timeStarted","iv_timeConsumed","iv_remarks"].forEach(id => {
+    $(id).addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addEntry();
+      }
+    });
+  });
+
+  // Init defaults
+  $("iv_dateStarted").value = todayISO();
+  renderTable();
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Laboratory Results | NovaCare HIS</title>
+<link href="../assets/css/novacare.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="novacare-body">
+<script>
+  const SESSION_KEY = "his_session_v1";
+  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  if (!session) { window.location.href = "../login.html"; }
+</script>
+<div id="his-shell"></div>
+<main class="his-main">
+<div class="page-container">
+<section class="page-hero">
+<div>
+<h1>Laboratory Results</h1>
+<p>Record lab tests, values, normal range, status, and remarks.</p>
+</div>
+<div class="page-hero-actions"></div>
+</section>
+<div id="patient-banner"></div>
+<div class="content-stack">
+
+<!-- ===== TITLE ===== -->
+
+
+<!-- ===== QUICK ENTRY ===== -->
+<section class="bg-white rounded-xl shadow p-4 mb-5">
+<h2 class="font-semibold mb-3">Add Laboratory Result</h2>
+<div class="grid md:grid-cols-6 gap-3">
+<input class="border p-2 rounded" id="lab_date" type="datetime-local"/>
+<input class="border p-2 rounded md:col-span-2" id="lab_test" placeholder="Test Name (e.g. FBS, CBC)"/>
+<input class="border p-2 rounded" id="lab_result" placeholder="Result"/>
+<input class="border p-2 rounded" id="lab_normal" placeholder="Normal Range"/>
+<select class="border p-2 rounded" id="lab_status">
+<option>Pending</option>
+<option>Completed</option>
+<option>Verified</option>
+</select>
+<input class="border p-2 rounded md:col-span-6" id="lab_remarks" placeholder="Remarks / Interpretation (e.g. Elevated, Normal)"/>
+</div>
+<button class="mt-4 btn-primary px-4 py-2 rounded" onclick="addLab()">
+      Add Result
+    </button>
+</section>
+<!-- ===== TABLE ===== -->
+<section class="bg-white rounded-xl shadow p-4">
+<h2 class="font-semibold mb-3">Recorded Laboratory Results</h2>
+<div class="overflow-x-auto">
+<table class="min-w-[900px] w-full text-sm">
+<thead class="bg-slate-50 border-b">
+<tr>
+<th>Date / Time</th>
+<th>Test</th>
+<th>Result</th>
+<th>Normal Range</th>
+<th>Status</th>
+<th>Remarks</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="labTable"></tbody>
+</table>
+</div>
+</section>
+</div>
+</div>
+</main>
+<script data-patient="true" data-root="../" data-section="Diagnostics" data-title="Laboratory Results" src="../assets/js/layout.js"></script>
+<script>
+  const KEY_LAB = "his_labs";
+
+  function loadLabs() {
+    return JSON.parse(localStorage.getItem(KEY_LAB) || "[]");
+  }
+
+  function saveLabs(data) {
+    localStorage.setItem(KEY_LAB, JSON.stringify(data));
+  }
+
+  function renderLabs() {
+    labTable.innerHTML = "";
+    loadLabs().forEach((l, i) => {
+      labTable.innerHTML += `
+        <tr class="border-b">
+          <td>${l.date}</td>
+          <td>${l.test}</td>
+          <td>${l.result}</td>
+          <td>${l.normal}</td>
+          <td class="font-semibold">${l.status}</td>
+          <td>${l.remarks}</td>
+          <td>
+            <button onclick="deleteLab(${i})"
+              class="text-red-600 text-xs">Delete</button>
+          </td>
+        </tr>`;
+    });
+  }
+
+  function addLab() {
+    const entry = {
+      date: lab_date.value,
+      test: lab_test.value,
+      result: lab_result.value,
+      normal: lab_normal.value,
+      status: lab_status.value,
+      remarks: lab_remarks.value
+    };
+    const data = loadLabs();
+    data.unshift(entry);
+    saveLabs(data);
+    renderLabs();
+    lab_test.value = "";
+    lab_result.value = "";
+    lab_normal.value = "";
+    lab_remarks.value = "";
+  }
+
+  function deleteLab(i) {
+    const data = loadLabs();
+    data.splice(i, 1);
+    saveLabs(data);
+    renderLabs();
+  }
+
+  renderLabs();
+</script>
+</body>
+</html>

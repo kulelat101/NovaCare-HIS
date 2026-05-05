@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Vital Signs | NovaCare HIS</title>
+<link href="../assets/css/novacare.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="novacare-body">
+<script>
+  const SESSION_KEY = "his_session_v1";
+  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  if (!session) { window.location.href = "../login.html"; }
+</script>
+<div id="his-shell"></div>
+<main class="his-main">
+<div class="page-container">
+<section class="page-hero">
+<div>
+<h1>Vital Signs</h1>
+<p>Record BP, temperature, pulse, respiration, and oxygen saturation.</p>
+</div>
+<div class="page-hero-actions"></div>
+</section>
+<div id="patient-banner"></div>
+<div class="content-stack">
+
+
+<div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-4">
+<div>
+<h1 class="text-2xl font-bold">Vital Signs Sheet</h1>
+<p class="text-sm text-slate-600">Record Time, BP, Temp, PR, RR, O2 Sat (matches your VS sheet fields).</p>
+</div>
+<div class="flex gap-2">
+<button class="px-3 py-2 rounded-xl btn-primary text-sm shadow" id="btnExport">
+          Export JSON
+        </button>
+<button class="px-3 py-2 rounded-xl btn-danger text-sm shadow" id="btnClearAll">
+          Clear All
+        </button>
+</div>
+</div>
+<!-- QUICK ENTRY CARD -->
+<section class="bg-white rounded-2xl shadow p-4 md:p-5">
+<h2 class="text-lg font-semibold mb-3">Quick Entry</h2>
+<!-- Responsive input grid -->
+<div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+<div class="md:col-span-2">
+<label class="text-sm text-slate-600">Date &amp; Time</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="vs_dt" type="datetime-local"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">BP</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="vs_bp" placeholder="120/90"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">Temp (°C)</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="vs_temp" placeholder="36.6" step="0.1" type="number"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">PR</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="vs_pr" placeholder="84" type="number"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">RR</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="vs_rr" placeholder="18" type="number"/>
+</div>
+<div>
+<label class="text-sm text-slate-600">O2 Sat (%)</label>
+<input class="w-full mt-1 p-2 border rounded-xl" id="vs_o2" placeholder="99" type="number"/>
+</div>
+</div>
+<div class="flex flex-col md:flex-row gap-2 mt-4 md:items-center">
+<button class="px-4 py-3 rounded-2xl btn-primary font-semibold shadow" id="btnAdd">
+          Add Entry (Enter)
+        </button>
+<button class="px-4 py-3 rounded-2xl btn-primary font-semibold shadow" id="btnLoad">
+          Load Saved
+        </button>
+<div class="md:ml-auto text-sm text-slate-600">
+<span id="status"></span>
+</div>
+</div>
+<p class="text-xs text-slate-500 mt-3">
+        Tip: Press <b>Enter</b> to add quickly. This speeds up charting during demo.
+      </p>
+</section>
+<!-- TABLE -->
+<section class="mt-5 bg-white rounded-2xl shadow p-4 md:p-5">
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-3">
+<h2 class="text-lg font-semibold">Recorded Vital Signs</h2>
+<div class="flex gap-2">
+<input class="p-2 border rounded-xl text-sm" id="filterDate" title="Filter by date" type="date"/>
+<button class="px-3 py-2 rounded-xl bg-white border text-sm" id="btnClearFilter">
+            Clear Filter
+          </button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="min-w-[720px] w-full text-sm">
+<thead class="border-b bg-slate-50">
+<tr class="text-left">
+<th class="py-2 px-2">Date/Time</th>
+<th class="py-2 px-2">BP</th>
+<th class="py-2 px-2">Temp</th>
+<th class="py-2 px-2">PR</th>
+<th class="py-2 px-2">RR</th>
+<th class="py-2 px-2">O2 Sat</th>
+<th class="py-2 px-2">Action</th>
+</tr>
+</thead>
+<tbody id="vs_tbody"></tbody>
+</table>
+</div>
+</section>
+</div>
+</div>
+</main>
+<script data-patient="true" data-root="../" data-section="Monitoring" data-title="Vital Signs" src="../assets/js/layout.js"></script>
+<script>
+    // === Storage Key ===
+    const KEY_VS = "his_vitals_v1";
+
+    const $ = (id) => document.getElementById(id);
+
+    function setStatus(msg) {
+      $("status").textContent = msg;
+      setTimeout(() => $("status").textContent = "", 2000);
+    }
+
+    function loadVS() {
+      try { return JSON.parse(localStorage.getItem(KEY_VS)) || []; }
+      catch { return []; }
+    }
+
+    function saveVS(list) {
+      localStorage.setItem(KEY_VS, JSON.stringify(list));
+      setStatus("Saved locally ✔");
+    }
+
+    function nowDTLocal() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function clearEntryFieldsKeepTime() {
+      $("vs_bp").value = "";
+      $("vs_temp").value = "";
+      $("vs_pr").value = "";
+      $("vs_rr").value = "";
+      $("vs_o2").value = "";
+      $("vs_bp").focus();
+    }
+
+    function renderTable() {
+      const tbody = $("vs_tbody");
+      const list = loadVS();
+      const filter = $("filterDate").value;
+
+      tbody.innerHTML = "";
+
+      const filtered = filter
+        ? list.filter(x => (x.dt || "").slice(0,10) === filter)
+        : list;
+
+      if (filtered.length === 0) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="py-3 px-2 text-slate-500" colspan="7">No entries yet.</td>`;
+        tbody.appendChild(tr);
+        return;
+      }
+
+      filtered.forEach((v, idx) => {
+        const tr = document.createElement("tr");
+        tr.className = "border-b";
+        tr.innerHTML = `
+          <td class="py-2 px-2">${v.dt || ""}</td>
+          <td class="py-2 px-2">${v.bp || ""}</td>
+          <td class="py-2 px-2">${v.temp || ""}</td>
+          <td class="py-2 px-2">${v.pr || ""}</td>
+          <td class="py-2 px-2">${v.rr || ""}</td>
+          <td class="py-2 px-2">${v.o2 || ""}</td>
+          <td class="py-2 px-2">
+            <button class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs" data-del="${idx}">
+              Delete
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Hook delete buttons (note index refers to filtered list; adjust safely)
+      tbody.querySelectorAll("button[data-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const delIndex = Number(btn.getAttribute("data-del"));
+          const current = loadVS();
+          const filter = $("filterDate").value;
+
+          if (!filter) {
+            current.splice(delIndex, 1);
+          } else {
+            // delete the correct item from full list by matching dt+bp+temp etc
+            const itemToDelete = filtered[delIndex];
+            const fullIndex = current.findIndex(x =>
+              x.dt === itemToDelete.dt &&
+              x.bp === itemToDelete.bp &&
+              x.temp === itemToDelete.temp &&
+              x.pr === itemToDelete.pr &&
+              x.rr === itemToDelete.rr &&
+              x.o2 === itemToDelete.o2
+            );
+            if (fullIndex >= 0) current.splice(fullIndex, 1);
+          }
+
+          saveVS(current);
+          renderTable();
+        });
+      });
+    }
+
+    function addEntry() {
+      const dt = $("vs_dt").value || nowDTLocal();
+      const entry = {
+        dt,
+        bp: $("vs_bp").value.trim(),
+        temp: $("vs_temp").value.trim(),
+        pr: $("vs_pr").value.trim(),
+        rr: $("vs_rr").value.trim(),
+        o2: $("vs_o2").value.trim()
+      };
+
+      // minimal validation: require dt and at least BP or Temp
+      if (!entry.bp && !entry.temp) {
+        alert("Please enter at least BP or Temperature.");
+        return;
+      }
+
+      const list = loadVS();
+      list.unshift(entry); // newest on top
+      saveVS(list);
+      renderTable();
+      clearEntryFieldsKeepTime();
+    }
+
+    function exportJSON() {
+      const data = loadVS();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "novacare_vitals.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // wire events
+    $("btnAdd").addEventListener("click", addEntry);
+    $("btnLoad").addEventListener("click", renderTable);
+    $("btnClearAll").addEventListener("click", () => {
+      if (confirm("Clear all vital sign entries?")) {
+        localStorage.removeItem(KEY_VS);
+        renderTable();
+        setStatus("Cleared ✔");
+      }
+    });
+    $("btnExport").addEventListener("click", exportJSON);
+    $("btnClearFilter").addEventListener("click", () => {
+      $("filterDate").value = "";
+      renderTable();
+    });
+    $("filterDate").addEventListener("change", renderTable);
+
+    // Enter-to-add for fast encoding
+    ["vs_bp","vs_temp","vs_pr","vs_rr","vs_o2"].forEach(id => {
+      $(id).addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addEntry();
+        }
+      });
+    });
+
+    // init
+    $("vs_dt").value = nowDTLocal();
+    renderTable();
+  </script>
+</body>
+</html>
