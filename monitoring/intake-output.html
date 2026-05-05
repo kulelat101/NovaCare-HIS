@@ -1,140 +1,209 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Intake &amp; Output | NovaCare HIS</title>
-<link href="../assets/css/novacare.css" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Intake &amp; Output | NovaCare HIS</title>
+  <link rel="stylesheet" href="../assets/css/novacare.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .row-input  { background: #eff6ff; }
+    .row-output { background: #fffbeb; }
+    .row-input td:first-child  { border-left: 3px solid #3b82f6; }
+    .row-output td:first-child { border-left: 3px solid #f59e0b; }
+    .totals-card { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; }
+    .total-box { padding:.875rem 1rem; border-radius:var(--nc-radius-lg); text-align:center; }
+    .total-box.input  { background:#eff6ff; border:1px solid #bfdbfe; }
+    .total-box.output { background:#fffbeb; border:1px solid #fde68a; }
+    .total-box.balance { background:#f0fdf4; border:1px solid #bbf7d0; }
+    .total-box.negative { background:#fff1f2; border:1px solid #fecdd3; }
+    .total-num { font-size:1.5rem; font-weight:900; letter-spacing:-.03em; }
+    .total-lbl { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-top:.2rem; }
+  </style>
 </head>
 <body class="novacare-body">
 <script>
-  const SESSION_KEY = "his_session_v1";
-  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  var SESSION_KEY = "his_session_v1";
+  var session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
   if (!session) { window.location.href = "../login.html"; }
 </script>
 <div id="his-shell"></div>
 <main class="his-main">
-<div class="page-container">
-<section class="page-hero">
-<div>
-<h1>Intake &amp; Output</h1>
-<p>Monitor oral/parenteral intake and urinary/emesis/drainage output.</p>
-</div>
-<div class="page-hero-actions"></div>
-</section>
-<div id="patient-banner"></div>
-<div class="content-stack">
+  <div class="page-container">
 
-<!-- ===== TITLE ===== -->
-<h1 class="text-2xl font-bold mb-4">Intake &amp; Output Sheet</h1>
-<!-- ===== QUICK ENTRY ===== -->
-<section class="bg-white rounded-xl shadow p-4 mb-5">
-<h2 class="font-semibold mb-3">Quick Entry</h2>
-<div class="grid md:grid-cols-6 gap-3">
-<input class="border p-2 rounded" id="date" type="date"/>
-<select class="border p-2 rounded" id="shift">
-<option>AM (6–2)</option>
-<option>PM (2–10)</option>
-<option>NIGHT (10–6)</option>
-</select>
-<select class="border p-2 rounded" id="type">
-<option>INPUT</option>
-<option>OUTPUT</option>
-</select>
-<select class="border p-2 rounded" id="route">
-<option>PO</option>
-<option>IVF</option>
-<option>URINE</option>
-<option>BM</option>
-<option>BLOOD LOSS</option>
-</select>
-<input class="border p-2 rounded" id="amount" placeholder="Amount" type="number"/>
-<select class="border p-2 rounded" id="unit">
-<option>mL</option>
-<option>x</option>
-</select>
-</div>
-<button class="mt-4 btn-primary px-4 py-2 rounded" onclick="addEntry()">
-      Add Entry
-    </button>
-</section>
-<!-- ===== TABLE ===== -->
-<section class="bg-white rounded-xl shadow p-4">
-<table class="w-full text-sm">
-<thead class="bg-slate-50 border-b">
-<tr>
-<th>Date</th>
-<th>Shift</th>
-<th>Type</th>
-<th>Route</th>
-<th>Amount</th>
-<th>Unit</th>
-<th></th>
-</tr>
-</thead>
-<tbody id="table"></tbody>
-</table>
-</section>
-</div>
-</div>
+    <section class="page-hero">
+      <div>
+        <h1>Intake &amp; Output</h1>
+        <p>Monitor oral/parenteral intake and urinary/emesis/drainage output.</p>
+      </div>
+      <div class="page-hero-actions">
+        <button class="btn-danger btn-sm" id="btnClearAll">Clear All</button>
+      </div>
+    </section>
+
+    <div id="patient-banner"></div>
+
+    <div class="content-stack">
+
+      <!-- Daily Totals Summary -->
+      <div class="card" id="totalsCard">
+        <div class="card-title" style="margin-bottom:.75rem;">Daily Totals</div>
+        <div class="totals-card" id="totalsGrid">
+          <div class="total-box input"><div class="total-num" id="totalIn">0</div><div class="total-lbl" style="color:#1d4ed8;">Total Input (mL)</div></div>
+          <div class="total-box output"><div class="total-num" id="totalOut">0</div><div class="total-lbl" style="color:#92400e;">Total Output (mL)</div></div>
+          <div class="total-box balance" id="balanceBox"><div class="total-num" id="totalBalance">0</div><div class="total-lbl" style="color:#15803d;">Balance (mL)</div></div>
+        </div>
+      </div>
+
+      <!-- Quick Entry -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:1rem;">Add Entry</div>
+        <div class="grid md:grid-cols-6 gap-3">
+          <div>
+            <label for="io_date">Date</label>
+            <input id="io_date" type="date" />
+          </div>
+          <div>
+            <label for="io_shift">Shift</label>
+            <select id="io_shift"><option>AM (6-2)</option><option>PM (2-10)</option><option>NIGHT (10-6)</option></select>
+          </div>
+          <div>
+            <label for="io_type">Type</label>
+            <select id="io_type">
+              <option value="INPUT">INPUT</option>
+              <option value="OUTPUT">OUTPUT</option>
+            </select>
+          </div>
+          <div>
+            <label for="io_route">Route</label>
+            <select id="io_route">
+              <option>PO</option><option>IVF</option><option>NGT</option>
+              <option>URINE</option><option>BM</option><option>EMESIS</option><option>BLOOD LOSS</option><option>DRAIN</option>
+            </select>
+          </div>
+          <div>
+            <label for="io_amount">Amount</label>
+            <input id="io_amount" placeholder="mL" type="number" min="0" />
+          </div>
+          <div>
+            <label for="io_unit">Unit</label>
+            <select id="io_unit"><option>mL</option><option>x</option><option>cc</option></select>
+          </div>
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:.75rem;align-items:center;">
+          <button class="btn-primary" id="btnAdd">Add Entry (Enter)</button>
+          <span style="font-size:.8rem;color:var(--nc-muted);">Blue rows = Input &nbsp;|&nbsp; Amber rows = Output</span>
+        </div>
+      </section>
+
+      <!-- Table -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:.75rem;">I&amp;O Records</div>
+        <div class="table-wrap">
+          <table style="min-width:600px;">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Shift</th>
+                <th>Type</th>
+                <th>Route</th>
+                <th>Amount</th>
+                <th>Unit</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="io_tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </div>
 </main>
-<script data-patient="true" data-root="../" data-section="Monitoring" data-title="Intake &amp; Output" src="../assets/js/layout.js"></script>
+
+<script src="../assets/js/layout.js" data-root="../" data-title="Intake &amp; Output" data-section="Monitoring" data-patient="true"></script>
 <script>
-  const KEY = "his_io"
+  var KEY = "his_io";
+  function $(id){ return document.getElementById(id); }
+  function loadIO(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } }
+  function saveIO(data){ localStorage.setItem(KEY, JSON.stringify(data)); }
 
-  function loadIO() {
-    return JSON.parse(localStorage.getItem(KEY) || "[]")
+  function updateTotals(list){
+    var totalIn = 0, totalOut = 0;
+    list.forEach(function(e){
+      var amt = parseFloat(e.amount) || 0;
+      if (e.type === "INPUT") totalIn += amt;
+      else totalOut += amt;
+    });
+    var balance = totalIn - totalOut;
+    $("totalIn").textContent = totalIn.toFixed(0);
+    $("totalOut").textContent = totalOut.toFixed(0);
+    $("totalBalance").textContent = (balance >= 0 ? "+" : "") + balance.toFixed(0);
+    var box = $("balanceBox");
+    if (balance < 0){ box.className = "total-box negative"; $("totalBalance").style.color = "#be123c"; }
+    else { box.className = "total-box balance"; $("totalBalance").style.color = "#15803d"; }
   }
 
-  function saveIO(data) {
-    localStorage.setItem(KEY, JSON.stringify(data))
-  }
-
-  function render() {
-    table.innerHTML = ""
-    loadIO().forEach((e, i) => {
-      table.innerHTML += `
-        <tr class="border-b">
-          <td>${e.date}</td>
-          <td>${e.shift}</td>
-          <td>${e.type}</td>
-          <td>${e.route}</td>
-          <td>${e.amount}</td>
-          <td>${e.unit}</td>
-          <td>
-            <button onclick="del(${i})"
-              class="text-red-600 text-xs">Delete</button>
-          </td>
-        </tr>`
-    })
-  }
-
-  function addEntry() {
-    const entry = {
-      date: date.value,
-      shift: shift.value,
-      type: type.value,
-      route: route.value,
-      amount: amount.value,
-      unit: unit.value
+  function render(){
+    var tbody = $("io_tbody");
+    var list = loadIO();
+    tbody.innerHTML = "";
+    if (list.length === 0){
+      tbody.innerHTML = '<tr><td colspan="7"><div class="table-empty"><div class="table-empty-icon">&#128167;</div><div class="table-empty-text">No I&amp;O entries yet.</div></div></td></tr>';
+      updateTotals([]);
+      return;
     }
-    const data = loadIO()
-    data.unshift(entry)
-    saveIO(data)
-    render()
-    amount.value = ""
+    list.forEach(function(e, i){
+      var tr = document.createElement("tr");
+      tr.className = e.type === "INPUT" ? "row-input" : "row-output";
+      tr.innerHTML =
+        '<td>' + (e.date||"") + '</td>' +
+        '<td>' + (e.shift||"") + '</td>' +
+        '<td><span class="badge ' + (e.type==="INPUT" ? "badge-blue" : "badge-amber") + '">' + (e.type||"") + '</span></td>' +
+        '<td>' + (e.route||"") + '</td>' +
+        '<td style="font-weight:700;">' + (e.amount||"") + '</td>' +
+        '<td>' + (e.unit||"") + '</td>' +
+        '<td><button class="btn-danger btn-sm" data-del="' + i + '">Delete</button></td>';
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll("button[data-del]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var arr = loadIO(); arr.splice(parseInt(btn.getAttribute("data-del")), 1);
+        saveIO(arr); render();
+      });
+    });
+    updateTotals(list);
   }
 
-  function del(i) {
-    const data = loadIO()
-    data.splice(i, 1)
-    saveIO(data)
-    render()
+  function addEntry(){
+    var entry = {
+      date: $("io_date").value, shift: $("io_shift").value,
+      type: $("io_type").value, route: $("io_route").value,
+      amount: $("io_amount").value, unit: $("io_unit").value
+    };
+    if (!entry.amount){ if (window.ncToast) ncToast("Please enter an amount.", "warning"); return; }
+    var arr = loadIO(); arr.unshift(entry); saveIO(arr); render();
+    $("io_amount").value = "";
+    $("io_amount").focus();
+    if (window.ncToast) ncToast("I&O entry added.", "success");
   }
 
-  render()
+  $("btnAdd").addEventListener("click", addEntry);
+  $("io_amount").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); addEntry(); } });
+  $("btnClearAll").addEventListener("click", function(){
+    if (!confirm("Clear all I&O entries?")) return;
+    localStorage.removeItem(KEY); render();
+    if (window.ncToast) ncToast("All I&O entries cleared.", "info");
+  });
+
+  // Default date
+  (function(){
+    var now = new Date();
+    var pad = function(n){ return String(n).padStart(2,"0"); };
+    $("io_date").value = now.getFullYear() + "-" + pad(now.getMonth()+1) + "-" + pad(now.getDate());
+  })();
+
+  render();
 </script>
 </body>
 </html>

@@ -1,121 +1,148 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Discharge Summary | NovaCare HIS</title>
-<link href="../assets/css/novacare.css" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Discharge Summary | NovaCare HIS</title>
+  <link rel="stylesheet" href="../assets/css/novacare.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="novacare-body">
 <script>
-  const SESSION_KEY = "his_session_v1";
-  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  var SESSION_KEY = "his_session_v1";
+  var session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
   if (!session) { window.location.href = "../login.html"; }
 </script>
 <div id="his-shell"></div>
 <main class="his-main">
-<div class="page-container">
-<section class="page-hero">
-<div>
-<h1>Discharge Summary</h1>
-<p>Prepare final diagnosis, hospital course, instructions, and follow-up.</p>
-</div>
-<div class="page-hero-actions"></div>
-</section>
-<div id="patient-banner"></div>
-<div class="content-stack">
+  <div class="page-container">
 
-<!-- ===== TITLE ===== -->
+    <section class="page-hero">
+      <div>
+        <h1>Discharge Summary</h1>
+        <p>Prepare final diagnosis, hospital course, instructions, and follow-up.</p>
+      </div>
+      <div class="page-hero-actions">
+        <button class="btn-primary btn-sm" id="btnSave">Save Summary</button>
+        <button class="btn-ghost btn-sm" id="btnLoad">Load Saved</button>
+        <button class="btn-secondary btn-sm" id="btnPrint" onclick="window.print()">Print</button>
+        <span class="save-status" id="saveStatus"></span>
+      </div>
+    </section>
 
+    <div id="patient-banner"></div>
 
-<!-- ===== FORM ===== -->
-<section class="bg-white rounded-xl shadow p-4 mb-5">
-<div class="grid md:grid-cols-2 gap-4">
-<div>
-<label class="text-sm font-semibold">Date of Discharge</label>
-<input class="w-full border p-2 rounded" id="dc_date" type="date"/>
-</div>
-<div>
-<label class="text-sm font-semibold">Condition on Discharge</label>
-<select class="w-full border p-2 rounded" id="dc_condition">
-<option>Stable</option>
-<option>Improved</option>
-<option>Unstable</option>
-</select>
-</div>
-<div class="md:col-span-2">
-<label class="text-sm font-semibold">Final Diagnosis</label>
-<textarea class="w-full border p-2 rounded" id="dc_diagnosis" placeholder="Final diagnosis upon discharge"></textarea>
-</div>
-<div class="md:col-span-2">
-<label class="text-sm font-semibold">Hospital Course Summary</label>
-<textarea class="w-full border p-2 rounded" id="dc_course" placeholder="Brief summary of hospital stay"></textarea>
-</div>
-<div class="md:col-span-2">
-<label class="text-sm font-semibold">Discharge Medications</label>
-<textarea class="w-full border p-2 rounded" id="dc_meds" placeholder="List discharge medications"></textarea>
-</div>
-<div class="md:col-span-2">
-<label class="text-sm font-semibold">Discharge Instructions</label>
-<textarea class="w-full border p-2 rounded" id="dc_instructions" placeholder="Instructions to the patient"></textarea>
-</div>
-<div>
-<label class="text-sm font-semibold">Disposition</label>
-<select class="w-full border p-2 rounded" id="dc_disposition">
-<option>Discharged to Home</option>
-<option>Transferred</option>
-<option>Left Against Medical Advice</option>
-</select>
-</div>
-<div>
-<label class="text-sm font-semibold">Follow‑up Plan</label>
-<input class="w-full border p-2 rounded" id="dc_followup" placeholder="e.g. OPD follow-up in 1 week"/>
-</div>
-</div>
-<div class="flex gap-3 mt-4">
-<button class="btn-primary px-4 py-2 rounded" onclick="saveDischarge()">
-        Save Discharge Summary
-      </button>
-<button class="btn-primary px-4 py-2 rounded" onclick="loadDischarge()">
-        Load Saved
-      </button>
-</div>
-</section>
-</div>
-</div>
+    <div class="content-stack">
+
+      <!-- Discharge Info -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:1rem;">Discharge Information</div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div>
+            <label for="dc_date">Date of Discharge</label>
+            <input id="dc_date" type="date" />
+          </div>
+          <div>
+            <label for="dc_condition">Condition on Discharge</label>
+            <select id="dc_condition"><option>Stable</option><option>Improved</option><option>Unstable</option><option>Expired</option></select>
+          </div>
+          <div>
+            <label for="dc_disposition">Disposition</label>
+            <select id="dc_disposition"><option>Discharged to Home</option><option>Transferred</option><option>Left Against Medical Advice</option><option>Expired</option></select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Clinical Summary -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:1rem;">Clinical Summary</div>
+        <div class="grid gap-4">
+          <div>
+            <label for="dc_diagnosis">Final Diagnosis</label>
+            <textarea id="dc_diagnosis" placeholder="Final diagnosis upon discharge..." rows="2"></textarea>
+          </div>
+          <div>
+            <label for="dc_course">Hospital Course Summary</label>
+            <textarea id="dc_course" placeholder="Brief summary of hospital stay, procedures performed, patient response..." rows="4"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Discharge Instructions -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:1rem;">Discharge Instructions</div>
+        <div class="grid gap-4">
+          <div>
+            <label for="dc_meds">Discharge Medications</label>
+            <textarea id="dc_meds" placeholder="List discharge medications with dose, route, frequency..." rows="3"></textarea>
+          </div>
+          <div>
+            <label for="dc_instructions">Patient Instructions</label>
+            <textarea id="dc_instructions" placeholder="Activity restrictions, diet, wound care, warning signs to watch for..." rows="3"></textarea>
+          </div>
+          <div>
+            <label for="dc_followup">Follow-up Plan</label>
+            <input id="dc_followup" placeholder="e.g., OPD follow-up in 1 week with Dr. ______" />
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
 </main>
-<script data-patient="true" data-root="../" data-section="Discharge &amp; Billing" data-title="Discharge Summary" src="../assets/js/layout.js"></script>
+
+<script src="../assets/js/layout.js" data-root="../" data-title="Discharge Summary" data-section="Discharge &amp; Billing" data-patient="true"></script>
 <script>
-  const KEY_DC = "his_discharge";
+  var KEY_DC = "his_discharge";
+  var _autoTimer = null;
 
-  function saveDischarge() {
-    const data = {
-      date: dc_date.value,
-      condition: dc_condition.value,
-      diagnosis: dc_diagnosis.value,
-      course: dc_course.value,
-      meds: dc_meds.value,
-      instructions: dc_instructions.value,
-      disposition: dc_disposition.value,
-      followup: dc_followup.value
-    }
-    localStorage.setItem(KEY_DC, JSON.stringify(data))
-    alert("Discharge summary saved.")
+  function $(id){ return document.getElementById(id); }
+
+  var FIELDS = ["dc_date","dc_condition","dc_disposition","dc_diagnosis","dc_course","dc_meds","dc_instructions","dc_followup"];
+
+  function setStatus(msg){
+    var el = $("saveStatus");
+    el.textContent = msg;
+    el.className = "save-status";
+    setTimeout(function(){ el.textContent = ""; }, 2000);
   }
 
-  function loadDischarge() {
-    const d = JSON.parse(localStorage.getItem(KEY_DC) || "{}")
-    dc_date.value = d.date || ""
-    dc_condition.value = d.condition || "Stable"
-    dc_diagnosis.value = d.diagnosis || ""
-    dc_course.value = d.course || ""
-    dc_meds.value = d.meds || ""
-    dc_instructions.value = d.instructions || ""
-    dc_disposition.value = d.disposition || "Discharged to Home"
-    dc_followup.value = d.followup || ""
+  function saveDischarge(){
+    var data = {};
+    FIELDS.forEach(function(id){ data[id] = $(id) ? $(id).value : ""; });
+    localStorage.setItem(KEY_DC, JSON.stringify(data));
+    setStatus("Saved ✓");
+    if (window.ncToast) ncToast("Discharge summary saved.", "success");
   }
+
+  function loadDischarge(){
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY_DC) || "{}");
+      FIELDS.forEach(function(id){ if ($(id) && d[id] != null) $(id).value = d[id]; });
+      setStatus("Loaded ✓");
+    } catch(e) { setStatus("Nothing saved yet."); }
+  }
+
+  // Auto-save on change
+  FIELDS.forEach(function(id){
+    var el = $(id);
+    if (el) el.addEventListener("input", function(){
+      clearTimeout(_autoTimer);
+      _autoTimer = setTimeout(saveDischarge, 1000);
+    });
+  });
+
+  $("btnSave").addEventListener("click", saveDischarge);
+  $("btnLoad").addEventListener("click", loadDischarge);
+
+  // Default date
+  (function(){
+    var now = new Date(); var pad = function(n){ return String(n).padStart(2,"0"); };
+    if (!$("dc_date").value) $("dc_date").value = now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+  })();
+
+  // Auto-load on open
+  loadDischarge();
 </script>
 </body>
 </html>

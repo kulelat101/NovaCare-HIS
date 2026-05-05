@@ -1,133 +1,185 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Doctor’s Orders | NovaCare HIS</title>
-<link href="../assets/css/novacare.css" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Doctor's Orders | NovaCare HIS</title>
+  <link rel="stylesheet" href="../assets/css/novacare.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="novacare-body">
 <script>
-  const SESSION_KEY = "his_session_v1";
-  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  var SESSION_KEY = "his_session_v1";
+  var session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
   if (!session) { window.location.href = "../login.html"; }
 </script>
 <div id="his-shell"></div>
 <main class="his-main">
-<div class="page-container">
-<section class="page-hero">
-<div>
-<h1>Doctor’s Orders</h1>
-<p>Record physician orders, type, status, and ordering doctor.</p>
-</div>
-<div class="page-hero-actions"></div>
-</section>
-<div id="patient-banner"></div>
-<div class="content-stack">
+  <div class="page-container">
 
-<!-- ===== TITLE ===== -->
-<h1 class="text-2xl font-bold mb-4">Doctor’s Order Sheet</h1>
-<!-- ===== QUICK ENTRY ===== -->
-<section class="bg-white rounded-xl shadow p-4 mb-5">
-<h2 class="font-semibold mb-3">Add Doctor’s Order</h2>
-<div class="grid md:grid-cols-6 gap-3">
-<input class="border p-2 rounded" id="order_date" type="datetime-local"/>
-<select class="border p-2 rounded" id="order_type">
-<option>Medication</option>
-<option>Procedure</option>
-<option>Diet</option>
-<option>Diagnostic</option>
-<option>Others</option>
-</select>
-<input class="border p-2 rounded md:col-span-2" id="order_text" placeholder="Doctor’s order (e.g. NPO after midnight)"/>
-<input class="border p-2 rounded" id="order_physician" placeholder="Ordering MD"/>
-<select class="border p-2 rounded" id="order_status">
-<option>Active</option>
-<option>Completed</option>
-<option>Discontinued</option>
-</select>
-</div>
-<button class="mt-4 btn-primary px-4 py-2 rounded" onclick="addOrder()">
-      Add Order
-    </button>
-</section>
-<!-- ===== TABLE ===== -->
-<section class="bg-white rounded-xl shadow p-4">
-<h2 class="font-semibold mb-3">Recorded Doctor’s Orders</h2>
-<div class="overflow-x-auto">
-<table class="min-w-[900px] w-full text-sm">
-<thead class="bg-slate-50 border-b">
-<tr>
-<th>Date / Time</th>
-<th>Type</th>
-<th>Order</th>
-<th>Physician</th>
-<th>Status</th>
-<th></th>
-</tr>
-</thead>
-<tbody id="orderTable"></tbody>
-</table>
-</div>
-</section>
-</div>
-</div>
+    <section class="page-hero">
+      <div>
+        <h1>Doctor's Orders</h1>
+        <p>Record physician orders, type, status, and ordering doctor.</p>
+      </div>
+      <div class="page-hero-actions">
+        <button class="btn-danger btn-sm" id="btnClearAll">Clear All</button>
+      </div>
+    </section>
+
+    <div id="patient-banner"></div>
+
+    <div class="content-stack">
+
+      <!-- Entry Form -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:1rem;">Add Doctor's Order</div>
+        <div class="grid md:grid-cols-6 gap-3">
+          <div class="md:col-span-2">
+            <label for="order_date">Date &amp; Time</label>
+            <input id="order_date" type="datetime-local" />
+          </div>
+          <div>
+            <label for="order_type">Type</label>
+            <select id="order_type"><option>Medication</option><option>Procedure</option><option>Diet</option><option>Diagnostic</option><option>Activity</option><option>Others</option></select>
+          </div>
+          <div class="md:col-span-3">
+            <label for="order_text">Order</label>
+            <input id="order_text" placeholder="e.g., NPO after midnight, Ceftriaxone 1g IV OD" />
+          </div>
+          <div class="md:col-span-2">
+            <label for="order_physician">Ordering Physician</label>
+            <input id="order_physician" placeholder="Dr. ______" />
+          </div>
+          <div>
+            <label for="order_status">Status</label>
+            <select id="order_status"><option>Active</option><option>Completed</option><option>Discontinued</option></select>
+          </div>
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:.75rem;align-items:center;">
+          <button class="btn-primary" id="btnAdd">Add Order (Enter)</button>
+          <span style="font-size:.8rem;color:var(--nc-muted);">Press <strong>Enter</strong> in the Order field to add quickly.</span>
+        </div>
+      </section>
+
+      <!-- Filter + Table -->
+      <section style="padding:1.25rem;">
+        <div class="card-header">
+          <div class="card-title">Recorded Orders</div>
+          <div style="display:flex;gap:.5rem;align-items:center;">
+            <label style="margin:0;font-size:.8rem;">Filter:</label>
+            <select id="filterStatus" style="width:auto;">
+              <option value="">All</option>
+              <option value="Active">Active</option>
+              <option value="Completed">Completed</option>
+              <option value="Discontinued">Discontinued</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table style="min-width:800px;">
+            <thead>
+              <tr>
+                <th>Date / Time</th>
+                <th>Type</th>
+                <th>Order</th>
+                <th>Physician</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="orderTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </div>
 </main>
-<script data-patient="true" data-root="../" data-section="Orders &amp; Meds" data-title="Doctor’s Orders" src="../assets/js/layout.js"></script>
+
+<script src="../assets/js/layout.js" data-root="../" data-title="Doctor's Orders" data-section="Orders &amp; Meds" data-patient="true"></script>
 <script>
-  const KEY_ORDER = "his_orders"
+  var KEY_ORDER = "his_orders";
+  function $(id){ return document.getElementById(id); }
+  function loadOrders(){ try { return JSON.parse(localStorage.getItem(KEY_ORDER)) || []; } catch(e){ return []; } }
+  function saveOrders(data){ localStorage.setItem(KEY_ORDER, JSON.stringify(data)); }
 
-  function loadOrders() {
-    return JSON.parse(localStorage.getItem(KEY_ORDER) || "[]")
+  function statusBadge(s){
+    if (s === "Active")       return '<span class="badge badge-green">Active</span>';
+    if (s === "Completed")    return '<span class="badge badge-blue">Completed</span>';
+    if (s === "Discontinued") return '<span class="badge badge-red">Discontinued</span>';
+    return '<span class="badge badge-gray">' + (s||"") + '</span>';
   }
 
-  function saveOrders(data) {
-    localStorage.setItem(KEY_ORDER, JSON.stringify(data))
-  }
+  function renderOrders(){
+    var tbody = $("orderTable");
+    var filter = $("filterStatus").value;
+    var list = loadOrders();
+    var filtered = filter ? list.filter(function(o){ return o.status === filter; }) : list;
 
-  function renderOrders() {
-    orderTable.innerHTML = ""
-    loadOrders().forEach((o, i) => {
-      orderTable.innerHTML += `
-        <tr class="border-b">
-          <td>${o.date}</td>
-          <td>${o.type}</td>
-          <td>${o.text}</td>
-          <td>${o.md}</td>
-          <td class="font-semibold">${o.status}</td>
-          <td>
-            <button onclick="deleteOrder(${i})"
-              class="text-red-600 text-xs">Delete</button>
-          </td>
-        </tr>`
-    })
-  }
-
-  function addOrder() {
-    const entry = {
-      date: order_date.value,
-      type: order_type.value,
-      text: order_text.value,
-      md: order_physician.value,
-      status: order_status.value
+    tbody.innerHTML = "";
+    if (filtered.length === 0){
+      tbody.innerHTML = '<tr><td colspan="6"><div class="table-empty"><div class="table-empty-icon">&#128196;</div><div class="table-empty-text">No orders recorded yet.</div></div></td></tr>';
+      return;
     }
-    const data = loadOrders()
-    data.unshift(entry)
-    saveOrders(data)
-    renderOrders()
-    order_text.value = ""
+    filtered.forEach(function(o, i){
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td style="white-space:nowrap;font-size:.8rem;">' + (o.date||"") + '</td>' +
+        '<td><span class="badge badge-gray">' + (o.type||"") + '</span></td>' +
+        '<td style="max-width:280px;">' + (o.text||"") + '</td>' +
+        '<td>' + (o.md||"") + '</td>' +
+        '<td>' + statusBadge(o.status) + '</td>' +
+        '<td><button class="btn-danger btn-sm" data-del="' + i + '">Delete</button></td>';
+      tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll("button[data-del]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var delIdx = parseInt(btn.getAttribute("data-del"));
+        var all = loadOrders();
+        var filter = $("filterStatus").value;
+        if (!filter){ all.splice(delIdx, 1); }
+        else {
+          var target = filtered[delIdx];
+          var ri = -1;
+          for (var i=0;i<all.length;i++){ if (all[i].date===target.date && all[i].text===target.text){ ri=i; break; } }
+          if (ri >= 0) all.splice(ri, 1);
+        }
+        saveOrders(all); renderOrders();
+      });
+    });
   }
 
-  function deleteOrder(i) {
-    const data = loadOrders()
-    data.splice(i, 1)
-    saveOrders(data)
-    renderOrders()
+  function addOrder(){
+    var text = $("order_text").value.trim();
+    if (!text){ if (window.ncToast) ncToast("Please enter the order text.", "warning"); return; }
+    var entry = {
+      date: $("order_date").value, type: $("order_type").value,
+      text: text, md: $("order_physician").value.trim(), status: $("order_status").value
+    };
+    var data = loadOrders(); data.unshift(entry); saveOrders(data); renderOrders();
+    $("order_text").value = "";
+    $("order_text").focus();
+    if (window.ncToast) ncToast("Order added.", "success");
   }
 
-  renderOrders()
+  $("btnAdd").addEventListener("click", addOrder);
+  $("order_text").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); addOrder(); } });
+  $("filterStatus").addEventListener("change", renderOrders);
+  $("btnClearAll").addEventListener("click", function(){
+    if (!confirm("Clear all doctor's orders?")) return;
+    localStorage.removeItem(KEY_ORDER); renderOrders();
+    if (window.ncToast) ncToast("All orders cleared.", "info");
+  });
+
+  // Default datetime
+  (function(){
+    var now = new Date(); var pad = function(n){ return String(n).padStart(2,"0"); };
+    $("order_date").value = now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate())+"T"+pad(now.getHours())+":"+pad(now.getMinutes());
+  })();
+
+  renderOrders();
 </script>
 </body>
 </html>

@@ -1,74 +1,284 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Health Assessment | NovaCare HIS</title>
-<link href="../assets/css/novacare.css" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Health Assessment | NovaCare HIS</title>
+  <link rel="stylesheet" href="../assets/css/novacare.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .pain-slider { width:100%; accent-color: var(--nc-cyan-dark); }
+    .pain-labels { display:flex; justify-content:space-between; font-size:.72rem; color:var(--nc-muted); margin-top:.25rem; }
+    .orientation-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:.5rem; }
+    .orientation-grid label { display:flex; align-items:center; gap:.5rem; font-weight:500; cursor:pointer; margin-bottom:0; }
+    .orientation-grid input[type=checkbox] { width:1rem; height:1rem; accent-color:var(--nc-cyan-dark); flex-shrink:0; }
+  </style>
 </head>
 <body class="novacare-body">
 <script>
-  const SESSION_KEY = "his_session_v1";
-  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  var SESSION_KEY = "his_session_v1";
+  var session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
   if (!session) { window.location.href = "../login.html"; }
 </script>
 <div id="his-shell"></div>
 <main class="his-main">
-<div class="page-container">
-<section class="page-hero">
-<div>
-<h1>Health Assessment</h1>
-<p>Document head-to-toe assessment findings and patient status.</p>
-</div>
-<div class="page-hero-actions"></div>
-</section>
-<div id="patient-banner"></div>
-<div class="content-stack">
-<section class="bg-white p-4 rounded shadow space-y-4">
-<div>
-<label class="font-semibold">Level of Consciousness</label>
-<select class="w-full border p-2 rounded">
-<option>Alert</option><option>Drowsy</option><option>Lethargic</option>
-<option>Stuporous</option><option>Coma</option>
-</select>
-</div>
-<div>
-<label class="font-semibold">Orientation</label>
-<div class="grid grid-cols-2 gap-2">
-<label><input type="checkbox"/> Person</label>
-<label><input type="checkbox"/> Place</label>
-<label><input type="checkbox"/> Time</label>
-<label><input type="checkbox"/> Situation</label>
-</div>
-</div>
-<div>
-<label class="font-semibold">Vital Signs</label>
-<div class="grid grid-cols-3 gap-2">
-<input class="border p-2" placeholder="BP"/>
-<input class="border p-2" placeholder="Temp"/>
-<input class="border p-2" placeholder="RR"/>
-<input class="border p-2" placeholder="PR"/>
-<input class="border p-2" placeholder="O2 Sat"/>
-</div>
-</div>
-<div>
-<label class="font-semibold">Head / Chest / Abdomen Findings</label>
-<textarea class="w-full border p-2 rounded" placeholder="Hair, PERRLA, breath sounds, bowel sounds, etc."></textarea>
-</div>
-<div>
-<label class="font-semibold">Extremities &amp; Skin</label>
-<textarea class="w-full border p-2 rounded" placeholder="ROM, strength, edema, skin condition"></textarea>
-</div>
-<div>
-<label class="font-semibold">Pain Assessment</label>
-<textarea class="w-full border p-2 rounded" placeholder="Location, intensity, duration, relief factors"></textarea>
-</div>
-</section>
-</div>
-</div>
+  <div class="page-container">
+
+    <section class="page-hero">
+      <div>
+        <h1>Health Assessment</h1>
+        <p>Document head-to-toe assessment findings and patient status.</p>
+      </div>
+      <div class="page-hero-actions">
+        <button class="btn-primary btn-sm" id="btnSave">Save Assessment</button>
+        <button class="btn-ghost btn-sm" id="btnLoad">Load Saved</button>
+        <button class="btn-danger btn-sm" id="btnClear">Clear</button>
+        <span class="save-status" id="saveStatus"></span>
+      </div>
+    </section>
+
+    <div id="patient-banner"></div>
+
+    <div class="content-stack">
+
+      <!-- Timestamp -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:.75rem;">Assessment Timestamp</div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div>
+            <label for="ha_dt">Date &amp; Time</label>
+            <input id="ha_dt" type="datetime-local" />
+          </div>
+          <div>
+            <label for="ha_nurse">Assessed By</label>
+            <input id="ha_nurse" placeholder="Nurse's name / initials" />
+          </div>
+          <div>
+            <label for="ha_shift">Shift</label>
+            <select id="ha_shift"><option>AM (6-2)</option><option>PM (2-10)</option><option>NIGHT (10-6)</option></select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Neurological -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:.75rem;">Neurological Status</div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label for="ha_loc">Level of Consciousness</label>
+            <select id="ha_loc"><option>Alert</option><option>Drowsy</option><option>Lethargic</option><option>Stuporous</option><option>Coma</option></select>
+          </div>
+          <div>
+            <label>Orientation</label>
+            <div class="orientation-grid" style="margin-top:.35rem;">
+              <label><input type="checkbox" id="ha_or_person" /> Person</label>
+              <label><input type="checkbox" id="ha_or_place" /> Place</label>
+              <label><input type="checkbox" id="ha_or_time" /> Time</label>
+              <label><input type="checkbox" id="ha_or_sit" /> Situation</label>
+            </div>
+          </div>
+          <div class="md:col-span-2">
+            <label for="ha_neuro_notes">Neurological Notes</label>
+            <textarea id="ha_neuro_notes" placeholder="GCS, pupils (PERRLA), reflexes, speech..." rows="2"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Vital Signs -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:.75rem;">Vital Signs</div>
+        <div class="grid md:grid-cols-5 gap-4">
+          <div><label for="ha_bp">BP (mmHg)</label><input id="ha_bp" placeholder="120/80" /></div>
+          <div><label for="ha_temp">Temp (°C)</label><input id="ha_temp" placeholder="36.6" type="number" step="0.1" /></div>
+          <div><label for="ha_pr">PR (bpm)</label><input id="ha_pr" placeholder="84" type="number" /></div>
+          <div><label for="ha_rr">RR (cpm)</label><input id="ha_rr" placeholder="18" type="number" /></div>
+          <div><label for="ha_o2">O₂ Sat (%)</label><input id="ha_o2" placeholder="99" type="number" /></div>
+        </div>
+      </section>
+
+      <!-- Head & Neck -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:.75rem;">Head &amp; Neck</div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label for="ha_head">Head / Scalp / Hair</label>
+            <textarea id="ha_head" placeholder="Normocephalic, hair distribution, scalp condition..." rows="2"></textarea>
+          </div>
+          <div>
+            <label for="ha_eyes">Eyes / PERRLA</label>
+            <textarea id="ha_eyes" placeholder="PERRLA, conjunctiva, sclera, visual acuity..." rows="2"></textarea>
+          </div>
+          <div>
+            <label for="ha_ears">Ears / Nose / Throat</label>
+            <textarea id="ha_ears" placeholder="Hearing, nasal patency, oral mucosa, throat..." rows="2"></textarea>
+          </div>
+          <div>
+            <label for="ha_neck">Neck / Lymph Nodes</label>
+            <textarea id="ha_neck" placeholder="Trachea midline, lymph nodes, JVD, thyroid..." rows="2"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chest & Respiratory -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:.75rem;">Chest &amp; Respiratory</div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label for="ha_chest">Chest / Breath Sounds</label>
+            <textarea id="ha_chest" placeholder="Symmetric expansion, breath sounds (clear/crackles/wheezes)..." rows="2"></textarea>
+          </div>
+          <div>
+            <label for="ha_cardiac">Cardiac / Heart Sounds</label>
+            <textarea id="ha_cardiac" placeholder="Regular rate and rhythm, S1 S2, murmurs..." rows="2"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Abdomen -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:.75rem;">Abdomen</div>
+        <div>
+          <label for="ha_abdomen">Abdominal Assessment</label>
+          <textarea id="ha_abdomen" placeholder="Soft/firm, bowel sounds (normoactive/hypoactive/hyperactive), tenderness, distension, surgical site..." rows="3"></textarea>
+        </div>
+      </section>
+
+      <!-- Extremities & Skin -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:.75rem;">Extremities &amp; Skin</div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label for="ha_extremities">Extremities / ROM / Strength</label>
+            <textarea id="ha_extremities" placeholder="ROM, muscle strength (5/5), edema, peripheral pulses..." rows="2"></textarea>
+          </div>
+          <div>
+            <label for="ha_skin">Skin Integrity</label>
+            <textarea id="ha_skin" placeholder="Color, turgor, moisture, wounds, pressure areas, IV site..." rows="2"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pain Assessment -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:.75rem;">Pain Assessment</div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label for="ha_pain_scale">Pain Scale (0–10): <strong id="ha_pain_val">0</strong></label>
+            <input type="range" id="ha_pain_scale" class="pain-slider" min="0" max="10" value="0" />
+            <div class="pain-labels"><span>0 No pain</span><span>5 Moderate</span><span>10 Worst</span></div>
+          </div>
+          <div>
+            <label for="ha_pain_loc">Pain Location</label>
+            <input id="ha_pain_loc" placeholder="e.g., incision site, lower abdomen" />
+          </div>
+          <div class="md:col-span-2">
+            <label for="ha_pain_notes">Pain Description</label>
+            <textarea id="ha_pain_notes" placeholder="Character (sharp/dull/burning), duration, aggravating/relieving factors, interventions..." rows="2"></textarea>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
 </main>
-<script data-patient="true" data-root="../" data-section="Nursing Care" data-title="Health Assessment" src="../assets/js/layout.js"></script>
+
+<script src="../assets/js/layout.js" data-root="../" data-title="Health Assessment" data-section="Nursing Care" data-patient="true"></script>
+<script>
+  var KEY_HA = "his_health_assessment_v1";
+  var _autoTimer = null;
+
+  function $(id){ return document.getElementById(id); }
+
+  var FIELDS = [
+    "ha_dt","ha_nurse","ha_shift","ha_loc","ha_neuro_notes",
+    "ha_bp","ha_temp","ha_pr","ha_rr","ha_o2",
+    "ha_head","ha_eyes","ha_ears","ha_neck",
+    "ha_chest","ha_cardiac","ha_abdomen",
+    "ha_extremities","ha_skin",
+    "ha_pain_scale","ha_pain_loc","ha_pain_notes"
+  ];
+  var CHECKS = ["ha_or_person","ha_or_place","ha_or_time","ha_or_sit"];
+
+  function setStatus(msg){
+    var el = $("saveStatus");
+    el.textContent = msg;
+    el.className = "save-status";
+    setTimeout(function(){ el.textContent = ""; }, 2000);
+  }
+
+  function getState(){
+    var data = {};
+    FIELDS.forEach(function(id){ data[id] = $(id) ? $(id).value : ""; });
+    CHECKS.forEach(function(id){ data[id] = $(id) ? $(id).checked : false; });
+    return data;
+  }
+
+  function setState(data){
+    if (!data) return;
+    FIELDS.forEach(function(id){ if ($(id) && data[id] != null) $(id).value = data[id]; });
+    CHECKS.forEach(function(id){ if ($(id) && data[id] != null) $(id).checked = data[id]; });
+    updatePainLabel();
+  }
+
+  function updatePainLabel(){
+    var val = $("ha_pain_scale").value;
+    $("ha_pain_val").textContent = val;
+    var colors = ["#16a34a","#16a34a","#65a30d","#65a30d","#ca8a04","#ca8a04","#d97706","#ea580c","#dc2626","#dc2626","#991b1b"];
+    $("ha_pain_val").style.color = colors[parseInt(val)] || "#0f172a";
+  }
+
+  $("ha_pain_scale").addEventListener("input", updatePainLabel);
+
+  function saveAssessment(){
+    localStorage.setItem(KEY_HA, JSON.stringify(getState()));
+    setStatus("Saved ✓");
+    if (window.ncToast) ncToast("Assessment saved.", "success");
+  }
+
+  function loadAssessment(){
+    try {
+      var saved = JSON.parse(localStorage.getItem(KEY_HA));
+      setState(saved);
+      setStatus("Loaded ✓");
+    } catch(e) { setStatus("Nothing saved yet."); }
+  }
+
+  function clearAssessment(){
+    setState({});
+    FIELDS.forEach(function(id){ if ($(id)) $(id).value = ""; });
+    CHECKS.forEach(function(id){ if ($(id)) $(id).checked = false; });
+    $("ha_pain_scale").value = 0;
+    updatePainLabel();
+    setStatus("Cleared");
+  }
+
+  // Auto-save
+  function scheduleAutoSave(){
+    clearTimeout(_autoTimer);
+    _autoTimer = setTimeout(saveAssessment, 1000);
+  }
+  FIELDS.forEach(function(id){
+    var el = $(id);
+    if (el) el.addEventListener("input", scheduleAutoSave);
+  });
+  CHECKS.forEach(function(id){
+    var el = $(id);
+    if (el) el.addEventListener("change", scheduleAutoSave);
+  });
+
+  $("btnSave").addEventListener("click", saveAssessment);
+  $("btnLoad").addEventListener("click", loadAssessment);
+  $("btnClear").addEventListener("click", clearAssessment);
+
+  // Default datetime
+  (function(){
+    var now = new Date();
+    var pad = function(n){ return String(n).padStart(2,"0"); };
+    $("ha_dt").value = now.getFullYear() + "-" + pad(now.getMonth()+1) + "-" + pad(now.getDate()) + "T" + pad(now.getHours()) + ":" + pad(now.getMinutes());
+  })();
+
+  loadAssessment();
+  updatePainLabel();
+</script>
 </body>
 </html>

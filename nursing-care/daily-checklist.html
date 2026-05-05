@@ -1,71 +1,214 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Daily Checklist | NovaCare HIS</title>
-<link href="../assets/css/novacare.css" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daily Checklist | NovaCare HIS</title>
+  <link rel="stylesheet" href="../assets/css/novacare.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .cl-select-done   { background:#dcfce7; color:#15803d; border-color:#86efac !important; }
+    .cl-select-na     { background:#f1f5f9; color:#64748b; }
+    .cl-select-dc     { background:#fef3c7; color:#92400e; border-color:#fde68a !important; }
+    .date-col input   { font-size:.75rem; padding:.3rem .4rem; min-width:7rem; }
+  </style>
 </head>
 <body class="novacare-body">
 <script>
-  const SESSION_KEY = "his_session_v1";
-  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  var SESSION_KEY = "his_session_v1";
+  var session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
   if (!session) { window.location.href = "../login.html"; }
 </script>
 <div id="his-shell"></div>
 <main class="his-main">
-<div class="page-container">
-<section class="page-hero">
-<div>
-<h1>Daily Checklist</h1>
-<p>Track daily nursing responsibilities and completion status.</p>
-</div>
-<div class="page-hero-actions"></div>
-</section>
-<div id="patient-banner"></div>
-<div class="content-stack">
-<table class="w-full bg-white rounded shadow text-sm">
-<thead class="bg-slate-200">
-<tr>
-<th class="p-2">Activity</th>
-<th class="p-2">Mar 2</th>
-<th class="p-2">Mar 3</th>
-<th class="p-2">Mar 4</th>
-<th class="p-2">Mar 5</th>
-<th class="p-2">Mar 6</th>
-</tr>
-</thead>
-<tbody>
-<script>
-const rows = [
-  "Vital Signs","I&O","Medication Record","Nursing Care Plan",
-  "Monitoring","Fall Assessment","Skin Assessment",
-  "Health Teaching","Laboratory Results Checking","Health Assessment"
-];
+  <div class="page-container">
 
-document.write(
-  rows.map(r => `
-  <tr class="border-t">
-    <td class="p-2 font-semibold">${r}</td>
-    ${Array(5).fill().map(()=>`
-      <td class="p-2">
-        <select class="border p-1 rounded">
-          <option>Done</option>
-          <option>N/A</option>
-          <option>Discharged</option>
-        </select>
-      </td>
-    `).join("")}
-  </tr>
-`).join(""));
-</script>
-</tbody>
-</table><textarea class="w-full mt-4 p-2 border rounded" placeholder="Remarks"></textarea>
-</div>
-</div>
+    <section class="page-hero">
+      <div>
+        <h1>Daily Checklist</h1>
+        <p>Track daily nursing responsibilities and completion status.</p>
+      </div>
+      <div class="page-hero-actions">
+        <button class="btn-primary btn-sm" id="btnSave">Save Checklist</button>
+        <button class="btn-ghost btn-sm" id="btnLoad">Load Saved</button>
+        <span class="save-status" id="saveStatus"></span>
+      </div>
+    </section>
+
+    <div id="patient-banner"></div>
+
+    <div class="content-stack">
+
+      <!-- Date configuration -->
+      <div class="card">
+        <div class="card-title">Configure Dates</div>
+        <p class="card-subtitle" style="margin-bottom:.75rem;">Set the 5 column dates for this checklist period.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:.75rem;" id="dateInputs">
+          <div><label style="font-size:.75rem;">Day 1</label><input type="date" id="d0" /></div>
+          <div><label style="font-size:.75rem;">Day 2</label><input type="date" id="d1" /></div>
+          <div><label style="font-size:.75rem;">Day 3</label><input type="date" id="d2" /></div>
+          <div><label style="font-size:.75rem;">Day 4</label><input type="date" id="d3" /></div>
+          <div><label style="font-size:.75rem;">Day 5</label><input type="date" id="d4" /></div>
+        </div>
+      </div>
+
+      <!-- Checklist table -->
+      <section style="padding:1.25rem;">
+        <div class="card-header">
+          <div class="card-title">Nursing Activities</div>
+        </div>
+        <div class="table-wrap">
+          <table style="min-width:700px;">
+            <thead>
+              <tr>
+                <th style="min-width:180px;">Activity</th>
+                <th id="th0" class="date-col text-center">Day 1</th>
+                <th id="th1" class="date-col text-center">Day 2</th>
+                <th id="th2" class="date-col text-center">Day 3</th>
+                <th id="th3" class="date-col text-center">Day 4</th>
+                <th id="th4" class="date-col text-center">Day 5</th>
+              </tr>
+            </thead>
+            <tbody id="clBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Remarks -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:.5rem;">Remarks</div>
+        <textarea id="clRemarks" placeholder="General remarks for this checklist period..." rows="3"></textarea>
+      </section>
+
+    </div>
+  </div>
 </main>
-<script data-patient="true" data-root="../" data-section="Nursing Care" data-title="Daily Checklist" src="../assets/js/layout.js"></script>
+
+<script src="../assets/js/layout.js" data-root="../" data-title="Daily Checklist" data-section="Nursing Care" data-patient="true"></script>
+<script>
+  var KEY_CL = "his_checklist_v1";
+  var ROWS = [
+    "Vital Signs","Intake & Output","Medication Record","Nursing Care Plan",
+    "Monitoring","Fall Assessment","Skin Assessment",
+    "Health Teaching","Laboratory Results Checking","Health Assessment"
+  ];
+
+  function $(id){ return document.getElementById(id); }
+
+  function setStatus(msg){
+    var el = $("saveStatus");
+    el.textContent = msg;
+    el.className = "save-status";
+    setTimeout(function(){ el.textContent = ""; }, 2000);
+  }
+
+  function getSelectClass(val){
+    if (val === "Done") return "cl-select-done";
+    if (val === "N/A")  return "cl-select-na";
+    if (val === "Discharged") return "cl-select-dc";
+    return "";
+  }
+
+  function buildTable(){
+    var tbody = $("clBody");
+    tbody.innerHTML = "";
+    ROWS.forEach(function(row, ri){
+      var tr = document.createElement("tr");
+      var td0 = document.createElement("td");
+      td0.style.fontWeight = "600";
+      td0.textContent = row;
+      tr.appendChild(td0);
+      for (var ci = 0; ci < 5; ci++){
+        var td = document.createElement("td");
+        td.style.textAlign = "center";
+        var sel = document.createElement("select");
+        sel.id = "cl_" + ri + "_" + ci;
+        sel.style.width = "auto";
+        sel.style.minWidth = "7rem";
+        ["Done","N/A","Discharged"].forEach(function(opt){
+          var o = document.createElement("option");
+          o.value = opt; o.textContent = opt;
+          sel.appendChild(o);
+        });
+        sel.addEventListener("change", function(){
+          this.className = getSelectClass(this.value);
+        });
+        td.appendChild(sel);
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    });
+  }
+
+  function getState(){
+    var state = { dates: [], rows: [], remarks: $("clRemarks").value };
+    for (var i = 0; i < 5; i++) state.dates.push($("d"+i).value);
+    ROWS.forEach(function(_, ri){
+      var row = [];
+      for (var ci = 0; ci < 5; ci++) row.push($("cl_"+ri+"_"+ci).value);
+      state.rows.push(row);
+    });
+    return state;
+  }
+
+  function setState(state){
+    if (!state) return;
+    if (state.dates) state.dates.forEach(function(d, i){ if ($("d"+i)) $("d"+i).value = d || ""; });
+    if (state.rows) state.rows.forEach(function(row, ri){
+      row.forEach(function(val, ci){
+        var sel = $("cl_"+ri+"_"+ci);
+        if (sel) { sel.value = val; sel.className = getSelectClass(val); }
+      });
+    });
+    if (state.remarks && $("clRemarks")) $("clRemarks").value = state.remarks;
+    updateHeaders();
+  }
+
+  function updateHeaders(){
+    for (var i = 0; i < 5; i++){
+      var th = $("th"+i);
+      var d  = $("d"+i).value;
+      if (th) th.textContent = d ? new Date(d + "T00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}) : "Day "+(i+1);
+    }
+  }
+
+  function saveChecklist(){
+    localStorage.setItem(KEY_CL, JSON.stringify(getState()));
+    setStatus("Saved ✓");
+    if (window.ncToast) ncToast("Checklist saved.", "success");
+  }
+
+  function loadChecklist(){
+    try {
+      var saved = JSON.parse(localStorage.getItem(KEY_CL));
+      setState(saved);
+      setStatus("Loaded ✓");
+    } catch(e) { setStatus("Nothing saved yet."); }
+  }
+
+  // Default dates: today + 4 days
+  (function(){
+    var today = new Date();
+    for (var i = 0; i < 5; i++){
+      var d = new Date(today);
+      d.setDate(today.getDate() + i);
+      var pad = function(n){ return String(n).padStart(2,"0"); };
+      $("d"+i).value = d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+    }
+  })();
+
+  for (var i = 0; i < 5; i++){
+    (function(idx){
+      $("d"+idx).addEventListener("change", updateHeaders);
+    })(i);
+  }
+
+  buildTable();
+  loadChecklist();
+  updateHeaders();
+
+  $("btnSave").addEventListener("click", saveChecklist);
+  $("btnLoad").addEventListener("click", loadChecklist);
+</script>
 </body>
 </html>

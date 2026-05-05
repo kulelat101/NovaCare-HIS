@@ -1,125 +1,181 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Medication Record | NovaCare HIS</title>
-<link href="../assets/css/novacare.css" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Medication Record | NovaCare HIS</title>
+  <link rel="stylesheet" href="../assets/css/novacare.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="novacare-body">
 <script>
-  const SESSION_KEY = "his_session_v1";
-  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  var SESSION_KEY = "his_session_v1";
+  var session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
   if (!session) { window.location.href = "../login.html"; }
 </script>
 <div id="his-shell"></div>
 <main class="his-main">
-<div class="page-container">
-<section class="page-hero">
-<div>
-<h1>Medication Record</h1>
-<p>Document medication administration record entries.</p>
-</div>
-<div class="page-hero-actions"></div>
-</section>
-<div id="patient-banner"></div>
-<div class="content-stack">
+  <div class="page-container">
 
-<!-- ===== TITLE ===== -->
-<h1 class="text-2xl font-bold mb-4">Medication Record (MAR)</h1>
-<!-- ===== QUICK ENTRY ===== -->
-<section class="bg-white rounded-2xl shadow p-4 mb-5">
-<h2 class="font-semibold mb-3">Add Medication Administration</h2>
-<div class="grid md:grid-cols-6 gap-3">
-<input class="border p-2 rounded-xl md:col-span-2" id="med_name" placeholder="Medication"/>
-<input class="border p-2 rounded-xl" id="med_dose" placeholder="Dose"/>
-<input class="border p-2 rounded-xl" id="med_route" placeholder="Route"/>
-<input class="border p-2 rounded-xl" id="med_time" type="time"/>
-<select class="border p-2 rounded-xl" id="med_status">
-<option>Given</option>
-<option>Completed</option>
-<option>Held</option>
-</select>
-<button class="btn-primary rounded-xl px-3" id="btnAdd">Add</button>
-</div>
-</section>
-<!-- ===== TABLE ===== -->
-<section class="bg-white rounded-2xl shadow p-4">
-<h2 class="font-semibold mb-3">Recorded Medications</h2>
-<div class="overflow-x-auto">
-<table class="min-w-[800px] w-full text-sm">
-<thead class="bg-slate-50 border-b">
-<tr>
-<th>Medication</th>
-<th>Dose</th>
-<th>Route</th>
-<th>Time</th>
-<th>Status</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody id="mar_table"></tbody>
-</table>
-</div>
-</section>
-<script>
-const KEY_MAR = "his_mar_v1";
+    <section class="page-hero">
+      <div>
+        <h1>Medication Record</h1>
+        <p>Document medication administration record (MAR) entries.</p>
+      </div>
+      <div class="page-hero-actions">
+        <button class="btn-danger btn-sm" id="btnClearAll">Clear All</button>
+      </div>
+    </section>
 
-function loadMAR() {
-  return JSON.parse(localStorage.getItem(KEY_MAR) || "[]");
-}
+    <div id="patient-banner"></div>
 
-function saveMAR(data) {
-  localStorage.setItem(KEY_MAR, JSON.stringify(data));
-}
+    <div class="content-stack">
 
-function renderMAR() {
-  const table = mar_table;
-  table.innerHTML = "";
+      <!-- Entry Form -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:1rem;">Add Medication Administration</div>
+        <div class="grid md:grid-cols-6 gap-3">
+          <div class="md:col-span-2">
+            <label for="med_name">Medication</label>
+            <input id="med_name" placeholder="e.g., Ceftriaxone 1g" />
+          </div>
+          <div>
+            <label for="med_dose">Dose</label>
+            <input id="med_dose" placeholder="1g" />
+          </div>
+          <div>
+            <label for="med_route">Route</label>
+            <input id="med_route" placeholder="IV, PO, IM..." />
+          </div>
+          <div>
+            <label for="med_date">Date</label>
+            <input id="med_date" type="date" />
+          </div>
+          <div>
+            <label for="med_time">Time</label>
+            <input id="med_time" type="time" />
+          </div>
+          <div>
+            <label for="med_freq">Frequency</label>
+            <input id="med_freq" placeholder="OD, BID, q6..." />
+          </div>
+          <div>
+            <label for="med_nurse">Given By</label>
+            <input id="med_nurse" placeholder="Nurse initials" />
+          </div>
+          <div>
+            <label for="med_status">Status</label>
+            <select id="med_status"><option>Given</option><option>Completed</option><option>Held</option><option>Refused</option></select>
+          </div>
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:.75rem;align-items:center;">
+          <button class="btn-primary" id="btnAdd">Add Entry (Enter)</button>
+          <span style="font-size:.8rem;color:var(--nc-muted);">Press <strong>Enter</strong> in the Medication field to add quickly.</span>
+        </div>
+      </section>
 
-  loadMAR().forEach((m, i) => {
-    const row = document.createElement("tr");
-    row.innerHTML = `
-      <td>${m.name}</td>
-      <td>${m.dose}</td>
-      <td>${m.route}</td>
-      <td>${m.time}</td>
-      <td class="font-semibold">${m.status}</td>
-      <td>
-        <button onclick="deleteMAR(${i})" class="text-red-600 text-xs">Delete</button>
-      </td>`;
-    table.appendChild(row);
-  });
-}
+      <!-- Table -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:.75rem;">Recorded Medications</div>
+        <div class="table-wrap">
+          <table style="min-width:800px;">
+            <thead>
+              <tr>
+                <th>Medication</th>
+                <th>Dose</th>
+                <th>Route</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Frequency</th>
+                <th>Given By</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="mar_table"></tbody>
+          </table>
+        </div>
+      </section>
 
-function deleteMAR(i) {
-  const data = loadMAR();
-  data.splice(i,1);
-  saveMAR(data);
-  renderMAR();
-}
-
-btnAdd.onclick = () => {
-  const entry = {
-    name: med_name.value,
-    dose: med_dose.value,
-    route: med_route.value,
-    time: med_time.value,
-    status: med_status.value
-  };
-  const data = loadMAR();
-  data.unshift(entry);
-  saveMAR(data);
-  renderMAR();
-};
-
-renderMAR();
-</script>
-</div>
-</div>
+    </div>
+  </div>
 </main>
-<script data-patient="true" data-root="../" data-section="Orders &amp; Meds" data-title="Medication Record" src="../assets/js/layout.js"></script>
+
+<script src="../assets/js/layout.js" data-root="../" data-title="Medication Record" data-section="Orders &amp; Meds" data-patient="true"></script>
+<script>
+  var KEY_MAR = "his_mar_v1";
+  function $(id){ return document.getElementById(id); }
+  function loadMAR(){ try { return JSON.parse(localStorage.getItem(KEY_MAR)) || []; } catch(e){ return []; } }
+  function saveMAR(data){ localStorage.setItem(KEY_MAR, JSON.stringify(data)); }
+
+  function statusBadge(s){
+    if (s === "Given")     return '<span class="badge badge-green">Given</span>';
+    if (s === "Completed") return '<span class="badge badge-blue">Completed</span>';
+    if (s === "Held")      return '<span class="badge badge-amber">Held</span>';
+    if (s === "Refused")   return '<span class="badge badge-red">Refused</span>';
+    return '<span class="badge badge-gray">' + (s||"") + '</span>';
+  }
+
+  function renderMAR(){
+    var tbody = $("mar_table");
+    var list = loadMAR();
+    tbody.innerHTML = "";
+    if (list.length === 0){
+      tbody.innerHTML = '<tr><td colspan="9"><div class="table-empty"><div class="table-empty-icon">&#128138;</div><div class="table-empty-text">No medication entries yet.</div></div></td></tr>';
+      return;
+    }
+    list.forEach(function(m, i){
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td style="font-weight:600;">' + (m.name||"") + '</td>' +
+        '<td>' + (m.dose||"") + '</td>' +
+        '<td>' + (m.route||"") + '</td>' +
+        '<td>' + (m.date||"") + '</td>' +
+        '<td>' + (m.time||"") + '</td>' +
+        '<td>' + (m.freq||"") + '</td>' +
+        '<td>' + (m.nurse||"") + '</td>' +
+        '<td>' + statusBadge(m.status) + '</td>' +
+        '<td><button class="btn-danger btn-sm" data-del="' + i + '">Delete</button></td>';
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll("button[data-del]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var arr = loadMAR(); arr.splice(parseInt(btn.getAttribute("data-del")), 1);
+        saveMAR(arr); renderMAR();
+      });
+    });
+  }
+
+  function addEntry(){
+    var name = $("med_name").value.trim();
+    if (!name){ if (window.ncToast) ncToast("Please enter the medication name.", "warning"); return; }
+    var entry = {
+      name: name, dose: $("med_dose").value.trim(), route: $("med_route").value.trim(),
+      date: $("med_date").value, time: $("med_time").value,
+      freq: $("med_freq").value.trim(), nurse: $("med_nurse").value.trim(),
+      status: $("med_status").value
+    };
+    var data = loadMAR(); data.unshift(entry); saveMAR(data); renderMAR();
+    $("med_name").value = ""; $("med_dose").value = ""; $("med_route").value = ""; $("med_freq").value = "";
+    $("med_name").focus();
+    if (window.ncToast) ncToast("Medication entry added.", "success");
+  }
+
+  $("btnAdd").addEventListener("click", addEntry);
+  $("med_name").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); addEntry(); } });
+  $("btnClearAll").addEventListener("click", function(){
+    if (!confirm("Clear all medication entries?")) return;
+    localStorage.removeItem(KEY_MAR); renderMAR();
+    if (window.ncToast) ncToast("All medication entries cleared.", "info");
+  });
+
+  (function(){
+    var now = new Date(); var pad = function(n){ return String(n).padStart(2,"0"); };
+    $("med_date").value = now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+    $("med_time").value = pad(now.getHours())+":"+pad(now.getMinutes());
+  })();
+
+  renderMAR();
+</script>
 </body>
 </html>

@@ -1,136 +1,159 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Imaging Results | NovaCare HIS</title>
-<link href="../assets/css/novacare.css" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Imaging Results | NovaCare HIS</title>
+  <link rel="stylesheet" href="../assets/css/novacare.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="novacare-body">
 <script>
-  const SESSION_KEY = "his_session_v1";
-  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  var SESSION_KEY = "his_session_v1";
+  var session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
   if (!session) { window.location.href = "../login.html"; }
 </script>
 <div id="his-shell"></div>
 <main class="his-main">
-<div class="page-container">
-<section class="page-hero">
-<div>
-<h1>Imaging Results</h1>
-<p>Record X-ray, ultrasound, CT, and other imaging findings.</p>
-</div>
-<div class="page-hero-actions"></div>
-</section>
-<div id="patient-banner"></div>
-<div class="content-stack">
+  <div class="page-container">
 
-<!-- ===== TITLE ===== -->
+    <section class="page-hero">
+      <div>
+        <h1>Imaging Results</h1>
+        <p>Record X-ray, ultrasound, CT, and other imaging findings.</p>
+      </div>
+      <div class="page-hero-actions">
+        <button class="btn-danger btn-sm" id="btnClearAll">Clear All</button>
+      </div>
+    </section>
 
+    <div id="patient-banner"></div>
 
-<!-- ===== QUICK ENTRY ===== -->
-<section class="bg-white rounded-xl shadow p-4 mb-5">
-<h2 class="font-semibold mb-3">Add Imaging Result</h2>
-<div class="grid md:grid-cols-6 gap-3">
-<input class="border p-2 rounded" id="img_date" type="datetime-local"/>
-<select class="border p-2 rounded" id="img_type">
-<option>X-ray</option>
-<option>Ultrasound</option>
-<option>CT Scan</option>
-<option>MRI</option>
-<option>Others</option>
-</select>
-<input class="border p-2 rounded md:col-span-2" id="img_area" placeholder="Body part / Study (e.g. Chest, Abdomen)"/>
-<select class="border p-2 rounded" id="img_status">
-<option>Ordered</option>
-<option>Completed</option>
-<option>Reviewed</option>
-</select>
-<input class="border p-2 rounded md:col-span-6" id="img_result" placeholder="Result / Impression"/>
-</div>
-<button class="mt-4 btn-primary px-4 py-2 rounded" onclick="addImaging()">
-      Add Imaging Result
-    </button>
-</section>
-<!-- ===== TABLE ===== -->
-<section class="bg-white rounded-xl shadow p-4">
-<h2 class="font-semibold mb-3">Recorded Imaging Results</h2>
-<div class="overflow-x-auto">
-<table class="min-w-[900px] w-full text-sm">
-<thead class="bg-slate-50 border-b">
-<tr>
-<th>Date / Time</th>
-<th>Type</th>
-<th>Study</th>
-<th>Status</th>
-<th>Result / Impression</th>
-<th></th>
-</tr>
-</thead>
-<tbody id="imgTable"></tbody>
-</table>
-</div>
-</section>
-</div>
-</div>
+    <div class="content-stack">
+
+      <!-- Entry Form -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:1rem;">Add Imaging Result</div>
+        <div class="grid md:grid-cols-6 gap-3">
+          <div class="md:col-span-2">
+            <label for="img_date">Date &amp; Time</label>
+            <input id="img_date" type="datetime-local" />
+          </div>
+          <div>
+            <label for="img_type">Modality</label>
+            <select id="img_type"><option>X-ray</option><option>Ultrasound</option><option>CT Scan</option><option>MRI</option><option>Others</option></select>
+          </div>
+          <div class="md:col-span-2">
+            <label for="img_area">Body Part / Study</label>
+            <input id="img_area" placeholder="e.g., Chest PA, Abdomen, Pelvis" />
+          </div>
+          <div>
+            <label for="img_status">Status</label>
+            <select id="img_status"><option>Ordered</option><option>Completed</option><option>Reviewed</option></select>
+          </div>
+          <div class="md:col-span-6">
+            <label for="img_result">Result / Impression</label>
+            <textarea id="img_result" placeholder="Radiologist's impression or preliminary findings..." rows="2"></textarea>
+          </div>
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:.75rem;align-items:center;">
+          <button class="btn-primary" id="btnAdd">Add Imaging Result (Enter)</button>
+          <span style="font-size:.8rem;color:var(--nc-muted);">Press <strong>Enter</strong> in the Study field to add quickly.</span>
+        </div>
+      </section>
+
+      <!-- Table -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:.75rem;">Recorded Imaging Results</div>
+        <div class="table-wrap">
+          <table style="min-width:800px;">
+            <thead>
+              <tr>
+                <th>Date / Time</th>
+                <th>Modality</th>
+                <th>Study</th>
+                <th>Status</th>
+                <th>Result / Impression</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="imgTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </div>
 </main>
-<script data-patient="true" data-root="../" data-section="Diagnostics" data-title="Imaging Results" src="../assets/js/layout.js"></script>
+
+<script src="../assets/js/layout.js" data-root="../" data-title="Imaging Results" data-section="Diagnostics" data-patient="true"></script>
 <script>
-  const KEY_IMG = "his_imaging";
+  var KEY_IMG = "his_imaging";
+  function $(id){ return document.getElementById(id); }
+  function loadImages(){ try { return JSON.parse(localStorage.getItem(KEY_IMG)) || []; } catch(e){ return []; } }
+  function saveImages(data){ localStorage.setItem(KEY_IMG, JSON.stringify(data)); }
 
-  function loadImages() {
-    return JSON.parse(localStorage.getItem(KEY_IMG) || "[]")
+  function statusBadge(s){
+    if (s === "Ordered")   return '<span class="badge badge-amber">Ordered</span>';
+    if (s === "Completed") return '<span class="badge badge-green">Completed</span>';
+    if (s === "Reviewed")  return '<span class="badge badge-blue">Reviewed</span>';
+    return '<span class="badge badge-gray">' + (s||"") + '</span>';
   }
 
-  function saveImages(data) {
-    localStorage.setItem(KEY_IMG, JSON.stringify(data))
-  }
-
-  function renderImages() {
-    imgTable.innerHTML = ""
-    loadImages().forEach((i, idx) => {
-      imgTable.innerHTML += `
-        <tr class="border-b">
-          <td>${i.date}</td>
-          <td>${i.type}</td>
-          <td>${i.area}</td>
-          <td class="font-semibold">${i.status}</td>
-          <td>${i.result}</td>
-          <td>
-            <button onclick="deleteImage(${idx})"
-              class="text-red-600 text-xs">Delete</button>
-          </td>
-        </tr>`
-    })
-  }
-
-  function addImaging() {
-    const entry = {
-      date: img_date.value,
-      type: img_type.value,
-      area: img_area.value,
-      status: img_status.value,
-      result: img_result.value
+  function renderImages(){
+    var tbody = $("imgTable");
+    var list = loadImages();
+    tbody.innerHTML = "";
+    if (list.length === 0){
+      tbody.innerHTML = '<tr><td colspan="6"><div class="table-empty"><div class="table-empty-icon">&#128247;</div><div class="table-empty-text">No imaging results yet.</div></div></td></tr>';
+      return;
     }
-    const data = loadImages()
-    data.unshift(entry)
-    saveImages(data)
-    renderImages()
-
-    img_area.value = ""
-    img_result.value = ""
+    list.forEach(function(img, i){
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td style="font-size:.8rem;white-space:nowrap;">' + (img.date||"") + '</td>' +
+        '<td><span class="badge badge-gray">' + (img.type||"") + '</span></td>' +
+        '<td style="font-weight:600;">' + (img.area||"") + '</td>' +
+        '<td>' + statusBadge(img.status) + '</td>' +
+        '<td style="max-width:280px;font-size:.85rem;">' + (img.result||"") + '</td>' +
+        '<td><button class="btn-danger btn-sm" data-del="' + i + '">Delete</button></td>';
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll("button[data-del]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var arr = loadImages(); arr.splice(parseInt(btn.getAttribute("data-del")), 1);
+        saveImages(arr); renderImages();
+      });
+    });
   }
 
-  function deleteImage(i) {
-    const data = loadImages()
-    data.splice(i, 1)
-    saveImages(data)
-    renderImages()
+  function addImaging(){
+    var area = $("img_area").value.trim();
+    if (!area){ if (window.ncToast) ncToast("Please enter the body part / study.", "warning"); return; }
+    var entry = {
+      date: $("img_date").value, type: $("img_type").value,
+      area: area, status: $("img_status").value, result: $("img_result").value.trim()
+    };
+    var data = loadImages(); data.unshift(entry); saveImages(data); renderImages();
+    $("img_area").value = ""; $("img_result").value = "";
+    $("img_area").focus();
+    if (window.ncToast) ncToast("Imaging result added.", "success");
   }
 
-  renderImages()
+  $("btnAdd").addEventListener("click", addImaging);
+  $("img_area").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); addImaging(); } });
+  $("btnClearAll").addEventListener("click", function(){
+    if (!confirm("Clear all imaging results?")) return;
+    localStorage.removeItem(KEY_IMG); renderImages();
+    if (window.ncToast) ncToast("All imaging results cleared.", "info");
+  });
+
+  (function(){
+    var now = new Date(); var pad = function(n){ return String(n).padStart(2,"0"); };
+    $("img_date").value = now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate())+"T"+pad(now.getHours())+":"+pad(now.getMinutes());
+  })();
+
+  renderImages();
 </script>
 </body>
 </html>

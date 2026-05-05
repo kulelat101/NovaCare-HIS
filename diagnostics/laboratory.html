@@ -1,133 +1,207 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Laboratory Results | NovaCare HIS</title>
-<link href="../assets/css/novacare.css" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Laboratory Results | NovaCare HIS</title>
+  <link rel="stylesheet" href="../assets/css/novacare.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="novacare-body">
 <script>
-  const SESSION_KEY = "his_session_v1";
-  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  var SESSION_KEY = "his_session_v1";
+  var session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
   if (!session) { window.location.href = "../login.html"; }
 </script>
 <div id="his-shell"></div>
 <main class="his-main">
-<div class="page-container">
-<section class="page-hero">
-<div>
-<h1>Laboratory Results</h1>
-<p>Record lab tests, values, normal range, status, and remarks.</p>
-</div>
-<div class="page-hero-actions"></div>
-</section>
-<div id="patient-banner"></div>
-<div class="content-stack">
+  <div class="page-container">
 
-<!-- ===== TITLE ===== -->
+    <section class="page-hero">
+      <div>
+        <h1>Laboratory Results</h1>
+        <p>Record lab tests, values, normal range, status, and remarks.</p>
+      </div>
+      <div class="page-hero-actions">
+        <button class="btn-danger btn-sm" id="btnClearAll">Clear All</button>
+      </div>
+    </section>
 
+    <div id="patient-banner"></div>
 
-<!-- ===== QUICK ENTRY ===== -->
-<section class="bg-white rounded-xl shadow p-4 mb-5">
-<h2 class="font-semibold mb-3">Add Laboratory Result</h2>
-<div class="grid md:grid-cols-6 gap-3">
-<input class="border p-2 rounded" id="lab_date" type="datetime-local"/>
-<input class="border p-2 rounded md:col-span-2" id="lab_test" placeholder="Test Name (e.g. FBS, CBC)"/>
-<input class="border p-2 rounded" id="lab_result" placeholder="Result"/>
-<input class="border p-2 rounded" id="lab_normal" placeholder="Normal Range"/>
-<select class="border p-2 rounded" id="lab_status">
-<option>Pending</option>
-<option>Completed</option>
-<option>Verified</option>
-</select>
-<input class="border p-2 rounded md:col-span-6" id="lab_remarks" placeholder="Remarks / Interpretation (e.g. Elevated, Normal)"/>
-</div>
-<button class="mt-4 btn-primary px-4 py-2 rounded" onclick="addLab()">
-      Add Result
-    </button>
-</section>
-<!-- ===== TABLE ===== -->
-<section class="bg-white rounded-xl shadow p-4">
-<h2 class="font-semibold mb-3">Recorded Laboratory Results</h2>
-<div class="overflow-x-auto">
-<table class="min-w-[900px] w-full text-sm">
-<thead class="bg-slate-50 border-b">
-<tr>
-<th>Date / Time</th>
-<th>Test</th>
-<th>Result</th>
-<th>Normal Range</th>
-<th>Status</th>
-<th>Remarks</th>
-<th></th>
-</tr>
-</thead>
-<tbody id="labTable"></tbody>
-</table>
-</div>
-</section>
-</div>
-</div>
+    <div class="content-stack">
+
+      <!-- Entry Form -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:1rem;">Add Laboratory Result</div>
+        <div class="grid md:grid-cols-6 gap-3">
+          <div class="md:col-span-2">
+            <label for="lab_date">Date &amp; Time</label>
+            <input id="lab_date" type="datetime-local" />
+          </div>
+          <div class="md:col-span-2">
+            <label for="lab_test">Test Name</label>
+            <input id="lab_test" placeholder="e.g., FBS, CBC, Creatinine" />
+          </div>
+          <div>
+            <label for="lab_result">Result</label>
+            <input id="lab_result" placeholder="e.g., 6.8" />
+          </div>
+          <div>
+            <label for="lab_unit">Unit</label>
+            <input id="lab_unit" placeholder="mmol/L, g/dL..." />
+          </div>
+          <div class="md:col-span-2">
+            <label for="lab_normal">Normal Range</label>
+            <input id="lab_normal" placeholder="e.g., 3.9-6.1 mmol/L" />
+          </div>
+          <div>
+            <label for="lab_status">Status</label>
+            <select id="lab_status"><option>Pending</option><option>Completed</option><option>Verified</option></select>
+          </div>
+          <div class="md:col-span-3">
+            <label for="lab_remarks">Remarks / Interpretation</label>
+            <input id="lab_remarks" placeholder="e.g., Elevated, Within normal limits" />
+          </div>
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:.75rem;align-items:center;">
+          <button class="btn-primary" id="btnAdd">Add Result (Enter)</button>
+          <span style="font-size:.8rem;color:var(--nc-muted);">Abnormal flag is auto-detected from result vs normal range.</span>
+        </div>
+      </section>
+
+      <!-- Table -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:.75rem;">Recorded Laboratory Results</div>
+        <div class="table-wrap">
+          <table style="min-width:900px;">
+            <thead>
+              <tr>
+                <th>Date / Time</th>
+                <th>Test</th>
+                <th>Result</th>
+                <th>Unit</th>
+                <th>Normal Range</th>
+                <th>Flag</th>
+                <th>Status</th>
+                <th>Remarks</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="labTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </div>
 </main>
-<script data-patient="true" data-root="../" data-section="Diagnostics" data-title="Laboratory Results" src="../assets/js/layout.js"></script>
+
+<script src="../assets/js/layout.js" data-root="../" data-title="Laboratory Results" data-section="Diagnostics" data-patient="true"></script>
 <script>
-  const KEY_LAB = "his_labs";
+  var KEY_LAB = "his_labs";
+  function $(id){ return document.getElementById(id); }
+  function loadLabs(){ try { return JSON.parse(localStorage.getItem(KEY_LAB)) || []; } catch(e){ return []; } }
+  function saveLabs(data){ localStorage.setItem(KEY_LAB, JSON.stringify(data)); }
 
-  function loadLabs() {
-    return JSON.parse(localStorage.getItem(KEY_LAB) || "[]");
+  function statusBadge(s){
+    if (s === "Pending")   return '<span class="badge badge-amber">Pending</span>';
+    if (s === "Completed") return '<span class="badge badge-green">Completed</span>';
+    if (s === "Verified")  return '<span class="badge badge-blue">Verified</span>';
+    return '<span class="badge badge-gray">' + (s||"") + '</span>';
   }
 
-  function saveLabs(data) {
-    localStorage.setItem(KEY_LAB, JSON.stringify(data));
+  // Simple abnormal flag: try to parse result as number and compare to normal range
+  function getFlag(result, normal){
+    if (!result || !normal) return "";
+    var r = parseFloat(result);
+    if (isNaN(r)) {
+      // text comparison
+      var lo = normal.toLowerCase(); var ro = result.toLowerCase();
+      if (ro.indexOf("elevated") >= 0 || ro.indexOf("high") >= 0) return "H";
+      if (ro.indexOf("low") >= 0 || ro.indexOf("decreased") >= 0) return "L";
+      return "";
+    }
+    // Try to parse range like "3.9-6.1" or ">60" or "<200"
+    var rangeMatch = normal.match(/([\d.]+)\s*[-–]\s*([\d.]+)/);
+    if (rangeMatch){
+      var lo = parseFloat(rangeMatch[1]), hi = parseFloat(rangeMatch[2]);
+      if (r > hi) return "H";
+      if (r < lo) return "L";
+      return "N";
+    }
+    var gtMatch = normal.match(/[>≥]\s*([\d.]+)/);
+    if (gtMatch && r < parseFloat(gtMatch[1])) return "L";
+    var ltMatch = normal.match(/[<≤]\s*([\d.]+)/);
+    if (ltMatch && r > parseFloat(ltMatch[1])) return "H";
+    return "";
   }
 
-  function renderLabs() {
-    labTable.innerHTML = "";
-    loadLabs().forEach((l, i) => {
-      labTable.innerHTML += `
-        <tr class="border-b">
-          <td>${l.date}</td>
-          <td>${l.test}</td>
-          <td>${l.result}</td>
-          <td>${l.normal}</td>
-          <td class="font-semibold">${l.status}</td>
-          <td>${l.remarks}</td>
-          <td>
-            <button onclick="deleteLab(${i})"
-              class="text-red-600 text-xs">Delete</button>
-          </td>
-        </tr>`;
+  function flagBadge(flag){
+    if (flag === "H") return '<span class="badge badge-red">High</span>';
+    if (flag === "L") return '<span class="badge badge-blue">Low</span>';
+    if (flag === "N") return '<span class="badge badge-green">Normal</span>';
+    return '<span class="badge badge-gray">—</span>';
+  }
+
+  function renderLabs(){
+    var tbody = $("labTable");
+    var list = loadLabs();
+    tbody.innerHTML = "";
+    if (list.length === 0){
+      tbody.innerHTML = '<tr><td colspan="9"><div class="table-empty"><div class="table-empty-icon">&#9879;</div><div class="table-empty-text">No laboratory results yet.</div></div></td></tr>';
+      return;
+    }
+    list.forEach(function(l, i){
+      var flag = getFlag(l.result, l.normal);
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td style="font-size:.8rem;white-space:nowrap;">' + (l.date||"") + '</td>' +
+        '<td style="font-weight:600;">' + (l.test||"") + '</td>' +
+        '<td>' + (l.result||"") + '</td>' +
+        '<td>' + (l.unit||"") + '</td>' +
+        '<td style="font-size:.8rem;">' + (l.normal||"") + '</td>' +
+        '<td>' + flagBadge(flag) + '</td>' +
+        '<td>' + statusBadge(l.status) + '</td>' +
+        '<td>' + (l.remarks||"") + '</td>' +
+        '<td><button class="btn-danger btn-sm" data-del="' + i + '">Delete</button></td>';
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll("button[data-del]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var arr = loadLabs(); arr.splice(parseInt(btn.getAttribute("data-del")), 1);
+        saveLabs(arr); renderLabs();
+      });
     });
   }
 
-  function addLab() {
-    const entry = {
-      date: lab_date.value,
-      test: lab_test.value,
-      result: lab_result.value,
-      normal: lab_normal.value,
-      status: lab_status.value,
-      remarks: lab_remarks.value
+  function addLab(){
+    var test = $("lab_test").value.trim();
+    if (!test){ if (window.ncToast) ncToast("Please enter the test name.", "warning"); return; }
+    var entry = {
+      date: $("lab_date").value, test: test,
+      result: $("lab_result").value.trim(), unit: $("lab_unit").value.trim(),
+      normal: $("lab_normal").value.trim(), status: $("lab_status").value,
+      remarks: $("lab_remarks").value.trim()
     };
-    const data = loadLabs();
-    data.unshift(entry);
-    saveLabs(data);
-    renderLabs();
-    lab_test.value = "";
-    lab_result.value = "";
-    lab_normal.value = "";
-    lab_remarks.value = "";
+    var data = loadLabs(); data.unshift(entry); saveLabs(data); renderLabs();
+    ["lab_test","lab_result","lab_unit","lab_normal","lab_remarks"].forEach(function(id){ $(id).value = ""; });
+    $("lab_test").focus();
+    if (window.ncToast) ncToast("Lab result added.", "success");
   }
 
-  function deleteLab(i) {
-    const data = loadLabs();
-    data.splice(i, 1);
-    saveLabs(data);
-    renderLabs();
-  }
+  $("btnAdd").addEventListener("click", addLab);
+  $("lab_test").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); addLab(); } });
+  $("btnClearAll").addEventListener("click", function(){
+    if (!confirm("Clear all lab results?")) return;
+    localStorage.removeItem(KEY_LAB); renderLabs();
+    if (window.ncToast) ncToast("All lab results cleared.", "info");
+  });
+
+  (function(){
+    var now = new Date(); var pad = function(n){ return String(n).padStart(2,"0"); };
+    $("lab_date").value = now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate())+"T"+pad(now.getHours())+":"+pad(now.getMinutes());
+  })();
 
   renderLabs();
 </script>

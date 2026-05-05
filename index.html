@@ -9,117 +9,331 @@
 </head>
 <body class="novacare-body">
 <script>
-  const SESSION_KEY = "his_session_v1";
-  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  var SESSION_KEY = "his_session_v1";
+  var session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
   if (!session) { window.location.href = "login.html"; }
 </script>
 <div id="his-shell"></div>
 <main class="his-main">
   <div class="page-container">
+
     <section class="page-hero">
       <div>
         <h1>Dashboard</h1>
         <p>System overview, workflow modules, and current demo patient.</p>
       </div>
-      <div class="page-hero-actions"><a class="btn-primary" href="admission/registration.html">Register Patient</a></div>
+      <div class="page-hero-actions">
+        <a class="btn-primary" href="admission/registration.html">+ Register Patient</a>
+      </div>
     </section>
-    
+
     <div class="content-stack">
 
-<section class="nc-patient-card" id="dashboardPatientCard"></section>
-<section class="card">
-  <div class="card-title">Hospital Workflow</div>
-  <p class="card-subtitle">Use this sequence during the BSN210 demo: login, register patient, document nursing care, monitor status, encode orders, review diagnostics, then prepare billing and discharge.</p>
-  <div class="workflow-row" style="margin-top:1rem;">
-    <span class="workflow-chip active">Login</span>
-    <span class="workflow-chip">Registration</span>
-    <span class="workflow-chip">Nursing Care</span>
-    <span class="workflow-chip">Monitoring</span>
-    <span class="workflow-chip">Orders</span>
-    <span class="workflow-chip">Diagnostics</span>
-    <span class="workflow-chip">Billing</span>
-    <span class="workflow-chip">Discharge</span>
-  </div>
-</section>
-<section>
-  <div style="display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:1rem;">
-    <div>
-      <div class="card-title">System Modules</div>
-      <p class="card-subtitle">All modules save demo data locally in this browser.</p>
-    </div>
-  </div>
-  <div class="nc-grid-3">
-    <a class="module-card" href="admission/registration.html">
-      <div class="module-icon">+</div>
-      <div><div class="module-title">Patient Registration</div><div class="module-desc">Admission & demographics</div></div>
-    </a>
-    <a class="module-card" href="nursing-care/daily-checklist.html">
-      <div class="module-icon">✓</div>
-      <div><div class="module-title">Daily Checklist</div><div class="module-desc">Daily nursing tasks</div></div>
-    </a>
-    <a class="module-card" href="nursing-care/health-assessment.html">
-      <div class="module-icon">♢</div>
-      <div><div class="module-title">Health Assessment</div><div class="module-desc">Head-to-toe assessment</div></div>
-    </a>
-    <a class="module-card" href="nursing-care/nurses-notes.html">
-      <div class="module-icon">✎</div>
-      <div><div class="module-title">Nurses’ Notes</div><div class="module-desc">Structured nursing documentation</div></div>
-    </a>
-    <a class="module-card" href="monitoring/vital-signs.html">
-      <div class="module-icon">♡</div>
-      <div><div class="module-title">Vital Signs</div><div class="module-desc">BP, Temp, PR, RR, O₂</div></div>
-    </a>
-    <a class="module-card" href="monitoring/intake-output.html">
-      <div class="module-icon">⇄</div>
-      <div><div class="module-title">Intake & Output</div><div class="module-desc">Fluid balance monitoring</div></div>
-    </a>
-    <a class="module-card" href="monitoring/iv-sheet.html">
-      <div class="module-icon">∣</div>
-      <div><div class="module-title">IV Sheet</div><div class="module-desc">IV fluids and site checks</div></div>
-    </a>
-    <a class="module-card" href="orders-and-meds/doctors-orders.html">
-      <div class="module-icon">Rx</div>
-      <div><div class="module-title">Doctor’s Orders</div><div class="module-desc">Physician orders</div></div>
-    </a>
-    <a class="module-card" href="orders-and-meds/medication-record.html">
-      <div class="module-icon">M</div>
-      <div><div class="module-title">Medication Record</div><div class="module-desc">MAR documentation</div></div>
-    </a>
-    <a class="module-card" href="diagnostics/laboratory.html">
-      <div class="module-icon">⚗</div>
-      <div><div class="module-title">Laboratory</div><div class="module-desc">Lab tests and results</div></div>
-    </a>
-    <a class="module-card" href="diagnostics/imaging.html">
-      <div class="module-icon">▣</div>
-      <div><div class="module-title">Imaging</div><div class="module-desc">X-ray, CT, ultrasound</div></div>
-    </a>
-    <a class="module-card" href="discharge-and-billing/billing.html">
-      <div class="module-icon">₱</div>
-      <div><div class="module-title">Billing</div><div class="module-desc">Charges and payment status</div></div>
-    </a>
-    <a class="module-card" href="discharge-and-billing/discharge.html">
-      <div class="module-icon">↗</div>
-      <div><div class="module-title">Discharge</div><div class="module-desc">Final summary and instructions</div></div>
-    </a>
-  </div>
-</section>
-<script>
-  (function(){
-    const p = JSON.parse(localStorage.getItem('his_patient') || '{}');
-    const card = document.getElementById('dashboardPatientCard');
-    const name = p.firstName ? `${p.lastName || ''}, ${p.firstName || ''}` : 'No patient registered yet';
-    card.innerHTML = `
-      <div class="nc-patient-main"><div class="nc-patient-icon">PT</div><div><div class="nc-label">Current Demo Patient</div><div class="nc-value">${name}</div><div class="nc-muted" style="font-size:.84rem;">Register a patient first to populate clinical pages.</div></div></div>
-      <div><div class="nc-label">Case No.</div><div class="nc-value">${p.caseNumber || p.caseNo || '—'}</div></div>
-      <div><div class="nc-label">Room</div><div class="nc-value">${p.roomNo || '—'}</div></div>
-      <div><div class="nc-label">Age / Sex</div><div class="nc-value">${[p.age, p.sex].filter(Boolean).join(' • ') || '—'}</div></div>`;
-  })();
-</script>
+      <!-- Stats Row -->
+      <div class="nc-grid-4" id="statsRow">
+        <div class="stat-card">
+          <div class="stat-icon cyan">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          </div>
+          <div>
+            <div class="stat-value" id="statPatient">0</div>
+            <div class="stat-label">Registered Patient</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div>
+            <div class="stat-value" id="statVitals">0</div>
+            <div class="stat-label">Vital Sign Entries</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div>
+            <div class="stat-value" id="statOrders">0</div>
+            <div class="stat-label">Doctor's Orders</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </div>
+          <div>
+            <div class="stat-value" id="statBilling">0</div>
+            <div class="stat-label">Billing Items</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patient Card -->
+      <section class="nc-patient-card" id="dashboardPatientCard" style="margin-bottom:0;"></section>
+
+      <!-- Clinical Alerts & Reminders -->
+      <div class="card" id="clinicalAlerts" style="display:none;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Clinical Alerts & Reminders</div>
+            <p class="card-subtitle">Important notifications for patient safety and care quality.</p>
+          </div>
+        </div>
+        <div id="alertsList"></div>
+      </div>
+
+      <!-- Workflow Stepper -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Hospital Workflow</div>
+            <p class="card-subtitle">Follow this sequence during the BSN210 demo presentation.</p>
+          </div>
+        </div>
+        <div class="workflow-stepper" id="workflowStepper">
+          <div class="workflow-step done"><div class="workflow-step-circle">1</div><div class="workflow-step-label">Login</div></div>
+          <div class="workflow-connector done"></div>
+          <div class="workflow-step" id="ws-reg"><div class="workflow-step-circle">2</div><div class="workflow-step-label">Registration</div></div>
+          <div class="workflow-connector"></div>
+          <div class="workflow-step"><div class="workflow-step-circle">3</div><div class="workflow-step-label">Nursing Care</div></div>
+          <div class="workflow-connector"></div>
+          <div class="workflow-step"><div class="workflow-step-circle">4</div><div class="workflow-step-label">Monitoring</div></div>
+          <div class="workflow-connector"></div>
+          <div class="workflow-step"><div class="workflow-step-circle">5</div><div class="workflow-step-label">Orders</div></div>
+          <div class="workflow-connector"></div>
+          <div class="workflow-step"><div class="workflow-step-circle">6</div><div class="workflow-step-label">Diagnostics</div></div>
+          <div class="workflow-connector"></div>
+          <div class="workflow-step"><div class="workflow-step-circle">7</div><div class="workflow-step-label">Billing</div></div>
+          <div class="workflow-connector"></div>
+          <div class="workflow-step"><div class="workflow-step-circle">8</div><div class="workflow-step-label">Discharge</div></div>
+        </div>
+      </div>
+
+      <!-- Module Grid -->
+      <div>
+        <div style="display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:1rem;">
+          <div>
+            <div class="card-title">System Modules</div>
+            <p class="card-subtitle">All modules save demo data locally in this browser.</p>
+          </div>
+        </div>
+        <div class="nc-grid-3" id="moduleGrid">
+          <a class="module-card" href="admission/registration.html">
+            <div class="module-icon cyan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div>
+            <div><div class="module-title">Patient Registration</div><div class="module-desc">Admission &amp; demographics</div><div class="module-badge" id="mb-reg">—</div></div>
+          </a>
+          <a class="module-card" href="nursing-care/daily-checklist.html">
+            <div class="module-icon green"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+            <div><div class="module-title">Daily Checklist</div><div class="module-desc">Daily nursing tasks</div></div>
+          </a>
+          <a class="module-card" href="nursing-care/health-assessment.html">
+            <div class="module-icon teal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+            <div><div class="module-title">Health Assessment</div><div class="module-desc">Head-to-toe assessment</div></div>
+          </a>
+          <a class="module-card" href="nursing-care/nurses-notes.html">
+            <div class="module-icon purple"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+            <div><div class="module-title">Nurses' Notes</div><div class="module-desc">APIE documentation</div><div class="module-badge" id="mb-notes">—</div></div>
+          </a>
+          <a class="module-card" href="monitoring/vital-signs.html">
+            <div class="module-icon rose"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <div><div class="module-title">Vital Signs</div><div class="module-desc">BP, Temp, PR, RR, O₂</div><div class="module-badge" id="mb-vitals">—</div></div>
+          </a>
+          <a class="module-card" href="monitoring/intake-output.html">
+            <div class="module-icon blue"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+            <div><div class="module-title">Intake &amp; Output</div><div class="module-desc">Fluid balance monitoring</div><div class="module-badge" id="mb-io">—</div></div>
+          </a>
+          <a class="module-card" href="monitoring/iv-sheet.html">
+            <div class="module-icon indigo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2l4 4-9.5 9.5-4-4z"/><path d="M10.5 11.5L2 20"/></svg></div>
+            <div><div class="module-title">IV Sheet</div><div class="module-desc">IV fluids and site checks</div><div class="module-badge" id="mb-iv">—</div></div>
+          </a>
+          <a class="module-card" href="orders-and-meds/doctors-orders.html">
+            <div class="module-icon amber"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div><div class="module-title">Doctor's Orders</div><div class="module-desc">Physician orders</div><div class="module-badge" id="mb-orders">—</div></div>
+          </a>
+          <a class="module-card" href="orders-and-meds/medication-record.html">
+            <div class="module-icon green"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+            <div><div class="module-title">Medication Record</div><div class="module-desc">MAR documentation</div><div class="module-badge" id="mb-mar">—</div></div>
+          </a>
+          <a class="module-card" href="diagnostics/laboratory.html">
+            <div class="module-icon teal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v11l-5 5h16l-5-5V3"/></svg></div>
+            <div><div class="module-title">Laboratory</div><div class="module-desc">Lab tests and results</div><div class="module-badge" id="mb-lab">—</div></div>
+          </a>
+          <a class="module-card" href="diagnostics/imaging.html">
+            <div class="module-icon cyan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="4"/></svg></div>
+            <div><div class="module-title">Imaging</div><div class="module-desc">X-ray, CT, ultrasound</div><div class="module-badge" id="mb-img">—</div></div>
+          </a>
+          <a class="module-card" href="discharge-and-billing/billing.html">
+            <div class="module-icon blue"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+            <div><div class="module-title">Billing</div><div class="module-desc">Charges and payment status</div><div class="module-badge" id="mb-bill">—</div></div>
+          </a>
+          <a class="module-card" href="discharge-and-billing/discharge.html">
+            <div class="module-icon rose"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
+            <div><div class="module-title">Discharge</div><div class="module-desc">Final summary and instructions</div></div>
+          </a>
+        </div>
+      </div>
 
     </div>
   </div>
 </main>
-<script src="assets/js/layout.js" data-root="" data-title="Dashboard" data-section="Overview" data-patient="false"></script>
 
+<script src="assets/js/layout.js" data-root="" data-title="Dashboard" data-section="Overview" data-patient="false"></script>
+<script>
+(function(){
+  function safeLoad(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+    catch(e) { return fallback; }
+  }
+  function setBadge(id, count) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = count + (count === 1 ? " entry" : " entries");
+  }
+
+  // Stats
+  var p = safeLoad("his_patient", {});
+  document.getElementById("statPatient").textContent = p.firstName ? "1" : "0";
+  document.getElementById("statVitals").textContent  = safeLoad("his_vitals_v1", []).length;
+  document.getElementById("statOrders").textContent  = safeLoad("his_orders", []).length;
+  document.getElementById("statBilling").textContent = safeLoad("his_billing", []).length;
+
+  // Module badges
+  setBadge("mb-vitals", safeLoad("his_vitals_v1", []).length);
+  setBadge("mb-notes",  safeLoad("his_notes_v1", []).length);
+  setBadge("mb-io",     safeLoad("his_io", []).length);
+  setBadge("mb-iv",     safeLoad("his_iv_v1", []).length);
+  setBadge("mb-orders", safeLoad("his_orders", []).length);
+  setBadge("mb-mar",    safeLoad("his_mar_v1", []).length);
+  setBadge("mb-lab",    safeLoad("his_labs", []).length);
+  setBadge("mb-img",    safeLoad("his_imaging", []).length);
+  setBadge("mb-bill",   safeLoad("his_billing", []).length);
+  var regEl = document.getElementById("mb-reg");
+  if (regEl) regEl.textContent = p.firstName ? "Registered" : "Not registered";
+
+  // Workflow step highlight
+  if (p.firstName) {
+    var wsReg = document.getElementById("ws-reg");
+    if (wsReg) {
+      wsReg.classList.add("done");
+      var conn = wsReg.nextElementSibling;
+      if (conn && conn.classList.contains("workflow-connector")) conn.classList.add("done");
+    }
+  }
+
+  // Patient card
+  var card = document.getElementById("dashboardPatientCard");
+  var name = p.firstName ? ((p.lastName || "") + ", " + (p.firstName || "")) : "No patient registered yet";
+  card.innerHTML =
+    '<div class="nc-patient-main">' +
+      '<div class="nc-patient-icon">PT</div>' +
+      '<div>' +
+        '<div class="nc-label">Current Demo Patient</div>' +
+        '<div class="nc-value">' + name + '</div>' +
+        '<div class="nc-muted" style="font-size:.8rem;margin-top:.15rem;">Register a patient first to populate clinical pages.</div>' +
+      '</div>' +
+    '</div>' +
+    '<div><div class="nc-label">Case No.</div><div class="nc-value">' + (p.caseNumber || p.caseNo || "&#8212;") + '</div></div>' +
+    '<div><div class="nc-label">Room</div><div class="nc-value">' + (p.roomNo || "&#8212;") + '</div></div>' +
+    '<div><div class="nc-label">Age / Sex</div><div class="nc-value">' + ([p.age, p.sex].filter(Boolean).join(" &bull; ") || "&#8212;") + '</div></div>';
+
+  // Clinical Alerts & Reminders
+  function checkClinicalAlerts() {
+    var alerts = [];
+    
+    // Check if patient has allergies
+    if (p.allergies && p.allergies.trim() && p.allergies !== "N/A") {
+      alerts.push({
+        type: "danger",
+        title: "Patient Allergy Alert",
+        message: "Patient allergic to: " + p.allergies,
+        action: "Review allergy information before prescribing"
+      });
+    }
+    
+    // Check for overdue vital signs (if patient registered but no recent vitals)
+    var vitals = safeLoad("his_vitals_v1", []);
+    if (p.firstName && vitals.length === 0) {
+      alerts.push({
+        type: "warning",
+        title: "Vital Signs Due",
+        message: "No vital signs recorded for this patient",
+        action: "Record initial vital signs"
+      });
+    }
+    
+    // Check for critical vital signs
+    if (vitals.length > 0) {
+      var latest = vitals[0];
+      if (latest.temp && parseFloat(latest.temp) >= 38.5) {
+        alerts.push({
+          type: "danger",
+          title: "Critical Temperature",
+          message: "Latest temperature: " + latest.temp + "°C (Fever)",
+          action: "Consider fever management protocol"
+        });
+      }
+      if (latest.o2 && parseFloat(latest.o2) < 90) {
+        alerts.push({
+          type: "danger",
+          title: "Critical Oxygen Saturation",
+          message: "Latest O₂ Sat: " + latest.o2 + "% (Hypoxemia)",
+          action: "Immediate oxygen therapy required"
+        });
+      }
+    }
+    
+    // Check for pending orders
+    var orders = safeLoad("his_orders", []);
+    var pendingOrders = orders.filter(function(o) { return o.status === "Active"; });
+    if (pendingOrders.length > 0) {
+      alerts.push({
+        type: "info",
+        title: "Pending Orders",
+        message: pendingOrders.length + " active order(s) require attention",
+        action: "Review and complete pending orders"
+      });
+    }
+    
+    // Check for fall risk (elderly patients)
+    if (p.age && parseInt(p.age) >= 65) {
+      alerts.push({
+        type: "warning",
+        title: "Fall Risk Assessment",
+        message: "Patient age " + p.age + " - increased fall risk",
+        action: "Implement fall prevention measures"
+      });
+    }
+    
+    return alerts;
+  }
+  
+  var clinicalAlerts = checkClinicalAlerts();
+  var alertsContainer = document.getElementById("clinicalAlerts");
+  var alertsList = document.getElementById("alertsList");
+  
+  if (clinicalAlerts.length > 0) {
+    alertsContainer.style.display = "block";
+    alertsList.innerHTML = clinicalAlerts.map(function(alert) {
+      var iconMap = {
+        danger: "⚠",
+        warning: "⚡",
+        info: "ℹ"
+      };
+      return '<div class="clinical-reminder" style="border-left-color:var(--nc-' + 
+        (alert.type === "danger" ? "danger" : alert.type === "warning" ? "warning" : "info") + ');">' +
+        '<div style="display:flex;align-items:flex-start;gap:0.75rem;">' +
+          '<div style="font-size:1.25rem;">' + iconMap[alert.type] + '</div>' +
+          '<div style="flex:1;">' +
+            '<div style="font-weight:700;color:var(--nc-text);margin-bottom:0.25rem;">' + alert.title + '</div>' +
+            '<div class="reminder-text">' + alert.message + '</div>' +
+            '<div style="font-size:0.75rem;color:var(--nc-muted);margin-top:0.25rem;font-style:italic;">' + alert.action + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+})();
+</script>
 </body>
 </html>

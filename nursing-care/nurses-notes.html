@@ -1,46 +1,218 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Nurses’ Notes | NovaCare HIS</title>
-<link href="../assets/css/novacare.css" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nurses' Notes | NovaCare HIS</title>
+  <link rel="stylesheet" href="../assets/css/novacare.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .note-entry { border:1px solid var(--nc-border); border-radius:var(--nc-radius-lg); padding:1rem; background:#fff; }
+    .note-entry + .note-entry { margin-top:.75rem; }
+    .note-section-label { font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--nc-cyan-deeper); margin-bottom:.3rem; }
+    .note-section-text { font-size:.875rem; color:var(--nc-text-2); white-space:pre-wrap; }
+    .note-meta { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:.75rem; padding-bottom:.75rem; border-bottom:1px solid var(--nc-border); }
+  </style>
 </head>
 <body class="novacare-body">
 <script>
-  const SESSION_KEY = "his_session_v1";
-  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  var SESSION_KEY = "his_session_v1";
+  var session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
   if (!session) { window.location.href = "../login.html"; }
 </script>
 <div id="his-shell"></div>
 <main class="his-main">
-<div class="page-container">
-<section class="page-hero">
-<div>
-<h1>Nurses’ Notes</h1>
-<p>Write structured nurse’s notes using assessment, planning, interventions, and evaluation.</p>
-</div>
-<div class="page-hero-actions"></div>
-</section>
-<div id="patient-banner"></div>
-<div class="content-stack">
-<section class="bg-white p-4 rounded shadow space-y-3">
-<div class="grid grid-cols-2 gap-2">
-<input class="border p-2" placeholder="Date"/>
-<input class="border p-2" placeholder="Time / Shift"/>
-</div>
-<textarea class="w-full border p-2 rounded" placeholder="Assessment (Subjective &amp; Objective)"></textarea>
-<textarea class="w-full border p-2 rounded" placeholder="Nursing Diagnosis"></textarea>
-<textarea class="w-full border p-2 rounded" placeholder="Planning / Goals"></textarea>
-<textarea class="w-full border p-2 rounded" placeholder="Interventions (Diagnostic, Therapeutic, Educative)"></textarea>
-<textarea class="w-full border p-2 rounded" placeholder="Evaluation (Goal Met / Partially Met / Not Met)"></textarea>
-<button class="btn-primary px-4 py-2 rounded">Save Entry</button>
-</section>
-</div>
-</div>
+  <div class="page-container">
+
+    <section class="page-hero">
+      <div>
+        <h1>Nurses' Notes</h1>
+        <p>Write structured nurse's notes using APIE format.</p>
+      </div>
+      <div class="page-hero-actions">
+        <span class="save-status" id="saveStatus"></span>
+      </div>
+    </section>
+
+    <div id="patient-banner"></div>
+
+    <div class="content-stack">
+
+      <!-- Entry Form -->
+      <section style="padding:1.25rem;">
+        <div class="card-title" style="margin-bottom:1rem;">New Note Entry</div>
+        <div class="grid md:grid-cols-3 gap-4" style="margin-bottom:1rem;">
+          <div>
+            <label for="nn_date">Date</label>
+            <input id="nn_date" type="date" />
+          </div>
+          <div>
+            <label for="nn_time">Time</label>
+            <input id="nn_time" type="time" />
+          </div>
+          <div>
+            <label for="nn_shift">Shift</label>
+            <select id="nn_shift"><option>AM (6-2)</option><option>PM (2-10)</option><option>NIGHT (10-6)</option></select>
+          </div>
+        </div>
+
+        <div class="grid gap-4">
+          <div>
+            <label for="nn_assessment">A — Assessment (Subjective &amp; Objective)</label>
+            <textarea id="nn_assessment" placeholder="S: Patient reports... O: Vital signs, physical findings..." rows="3"></textarea>
+          </div>
+          <div>
+            <label for="nn_diagnosis">P — Problem / Nursing Diagnosis</label>
+            <textarea id="nn_diagnosis" placeholder="Acute pain r/t surgical incision AEB..." rows="2"></textarea>
+          </div>
+          <div>
+            <label for="nn_planning">I — Interventions</label>
+            <textarea id="nn_planning" placeholder="Administered analgesic as ordered, repositioned patient, health teaching..." rows="3"></textarea>
+          </div>
+          <div>
+            <label for="nn_evaluation">E — Evaluation</label>
+            <textarea id="nn_evaluation" placeholder="Goal met / partially met / not met. Patient verbalized..." rows="2"></textarea>
+          </div>
+          <div>
+            <label for="nn_nurse">Nurse's Signature / Initials</label>
+            <input id="nn_nurse" placeholder="e.g., RN L. Nepomuceno" />
+          </div>
+        </div>
+
+        <div style="margin-top:1rem;display:flex;gap:.75rem;align-items:center;">
+          <button class="btn-primary" id="btnAdd">Save Entry (Enter)</button>
+          <button class="btn-ghost btn-sm" id="btnClearForm">Clear Form</button>
+          <span style="font-size:.8rem;color:var(--nc-muted);">Press Enter in any field to save quickly.</span>
+        </div>
+      </section>
+
+      <!-- Saved Entries -->
+      <section style="padding:1.25rem;">
+        <div class="card-header">
+          <div class="card-title">Saved Notes</div>
+          <button class="btn-danger btn-sm" id="btnClearAll">Clear All</button>
+        </div>
+        <div id="notesList">
+          <div class="table-empty">
+            <div class="table-empty-icon">📋</div>
+            <div class="table-empty-text">No notes saved yet.</div>
+            <div class="table-empty-sub">Fill in the form above and click Save Entry.</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
 </main>
-<script data-patient="true" data-root="../" data-section="Nursing Care" data-title="Nurses’ Notes" src="../assets/js/layout.js"></script>
+
+<script src="../assets/js/layout.js" data-root="../" data-title="Nurses' Notes" data-section="Nursing Care" data-patient="true"></script>
+<script>
+  var KEY_NOTES = "his_notes_v1";
+
+  function $(id){ return document.getElementById(id); }
+
+  function setStatus(msg, ok){
+    var el = $("saveStatus");
+    el.textContent = msg;
+    el.className = "save-status" + (ok === false ? " error" : "");
+    setTimeout(function(){ el.textContent = ""; }, 2000);
+  }
+
+  function loadNotes(){ try { return JSON.parse(localStorage.getItem(KEY_NOTES)) || []; } catch(e){ return []; } }
+  function saveNotes(arr){ localStorage.setItem(KEY_NOTES, JSON.stringify(arr)); }
+
+  function renderNotes(){
+    var list = loadNotes();
+    var container = $("notesList");
+    if (list.length === 0){
+      container.innerHTML = '<div class="table-empty"><div class="table-empty-icon">&#128203;</div><div class="table-empty-text">No notes saved yet.</div><div class="table-empty-sub">Fill in the form above and click Save Entry.</div></div>';
+      return;
+    }
+    container.innerHTML = "";
+    list.forEach(function(note, idx){
+      var div = document.createElement("div");
+      div.className = "note-entry";
+      div.innerHTML =
+        '<div class="note-meta">' +
+          '<span class="badge badge-cyan">' + (note.date || "—") + ' ' + (note.time || "") + '</span>' +
+          '<span class="badge badge-gray">' + (note.shift || "") + '</span>' +
+          (note.nurse ? '<span style="font-size:.8rem;color:var(--nc-muted);">by ' + note.nurse + '</span>' : '') +
+          '<button class="btn-danger btn-sm" style="margin-left:auto;" data-del="' + idx + '">Delete</button>' +
+        '</div>' +
+        (note.assessment ? '<div class="note-section-label">A — Assessment</div><div class="note-section-text" style="margin-bottom:.75rem;">' + note.assessment + '</div>' : '') +
+        (note.diagnosis  ? '<div class="note-section-label">P — Problem / Diagnosis</div><div class="note-section-text" style="margin-bottom:.75rem;">' + note.diagnosis + '</div>' : '') +
+        (note.planning   ? '<div class="note-section-label">I — Interventions</div><div class="note-section-text" style="margin-bottom:.75rem;">' + note.planning + '</div>' : '') +
+        (note.evaluation ? '<div class="note-section-label">E — Evaluation</div><div class="note-section-text">' + note.evaluation + '</div>' : '');
+      container.appendChild(div);
+    });
+
+    container.querySelectorAll("button[data-del]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var i = parseInt(btn.getAttribute("data-del"));
+        var arr = loadNotes();
+        arr.splice(i, 1);
+        saveNotes(arr);
+        renderNotes();
+        if (window.ncToast) ncToast("Note deleted.", "info");
+      });
+    });
+  }
+
+  function addEntry(){
+    var note = {
+      date:       $("nn_date").value,
+      time:       $("nn_time").value,
+      shift:      $("nn_shift").value,
+      assessment: $("nn_assessment").value.trim(),
+      diagnosis:  $("nn_diagnosis").value.trim(),
+      planning:   $("nn_planning").value.trim(),
+      evaluation: $("nn_evaluation").value.trim(),
+      nurse:      $("nn_nurse").value.trim()
+    };
+    if (!note.assessment && !note.planning){
+      if (window.ncToast) ncToast("Please fill in at least Assessment or Interventions.", "warning");
+      return;
+    }
+    var arr = loadNotes();
+    arr.unshift(note);
+    saveNotes(arr);
+    renderNotes();
+    clearForm();
+    setStatus("Entry saved ✓");
+    if (window.ncToast) ncToast("Note entry saved.", "success");
+  }
+
+  function clearForm(){
+    ["nn_assessment","nn_diagnosis","nn_planning","nn_evaluation","nn_nurse"].forEach(function(id){
+      $(id).value = "";
+    });
+  }
+
+  $("btnAdd").addEventListener("click", addEntry);
+  $("btnClearForm").addEventListener("click", clearForm);
+  $("btnClearAll").addEventListener("click", function(){
+    if (!confirm("Clear all nurse's notes?")) return;
+    saveNotes([]);
+    renderNotes();
+    if (window.ncToast) ncToast("All notes cleared.", "info");
+  });
+
+  // Enter to add
+  ["nn_assessment","nn_diagnosis","nn_planning","nn_evaluation","nn_nurse"].forEach(function(id){
+    $(id).addEventListener("keydown", function(e){
+      if (e.key === "Enter" && e.ctrlKey) { e.preventDefault(); addEntry(); }
+    });
+  });
+
+  // Default date/time
+  (function(){
+    var now = new Date();
+    var pad = function(n){ return String(n).padStart(2,"0"); };
+    $("nn_date").value = now.getFullYear() + "-" + pad(now.getMonth()+1) + "-" + pad(now.getDate());
+    $("nn_time").value = pad(now.getHours()) + ":" + pad(now.getMinutes());
+  })();
+
+  renderNotes();
+</script>
 </body>
 </html>
